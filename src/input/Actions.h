@@ -1,5 +1,18 @@
-#import "Controls.h"
+#import "Defaults.h"
+#import <IOKit/hidsystem/ev_keymap.h>
 static void performJG(int op,NSArray *custom){
+ if(op==JG_VOLUME_UP||op==JG_VOLUME_DOWN){
+    int key=op==JG_VOLUME_UP?NX_KEYTYPE_SOUND_UP:NX_KEYTYPE_SOUND_DOWN;
+    for(int i=0;i<2;i++){
+       int state=(i?NX_KEYUP:NX_KEYDOWN)<<8;
+       NSEvent *event=[NSEvent otherEventWithType:NSEventTypeSystemDefined location:NSZeroPoint
+          modifierFlags:state timestamp:NSProcessInfo.processInfo.systemUptime
+          windowNumber:0 context:nil subtype:NX_SUBTYPE_AUX_CONTROL_BUTTONS
+          data1:(key<<16)|state data2:-1];
+       if(event.CGEvent)CGEventPost(kCGHIDEventTap,event.CGEvent);
+    }
+    return;
+ }
  if(op==JG_OFF||op==JG_SHIFT_SCROLL)return;
  if(op>=JG_CLICK&&op<=JG_MIDDLE){
     CGEventRef event=CGEventCreate(NULL);if(!event)return;

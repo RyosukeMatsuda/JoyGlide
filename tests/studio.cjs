@@ -11,6 +11,23 @@ const { pathToFileURL } = require('node:url');
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     await page.goto(pathToFileURL('docs/index.html').href);
+    for (const m of [0,1,2,3,4,5,6,7,8]){
+      await page.selectOption('#model',String(m));
+      const left=m===1||m===7;
+      const [y,x,b,a]=left?[19,17,16,18]:[0,1,2,3];
+      const value=i=>page.inputValue('#r'+i+' select');
+      for(const i of [x,y,b])assert.equal(await value(i),'0');
+      assert.equal(await value(a),'1');
+      for(const i of [8,9])if(await page.locator('#r'+i).count())assert.equal(await value(i),'31');
+      for(const i of [12,13])if(await page.locator('#r'+i).count())assert.equal(await value(i),'0');
+      assert.equal(await value(left?23:7),'4');
+      await page.click('#layers button:nth-child(4)');
+      assert.equal(await page.inputValue('#modifier'),left?'22':'6');
+      for(const i of [8,9])if(await page.locator('#r'+i).count())assert.equal(await value(i),'6');
+      assert.equal(await value(x),'29');
+      assert.equal(await value(b),'30');
+      await page.click('#layers button:first-child');
+    }
     await page.selectOption('#model','2');
     await page.selectOption('#r0 select','25');
     await page.keyboard.press('Control+Shift+K');
@@ -30,7 +47,7 @@ const { pathToFileURL } = require('node:url');
       assert.equal(await page.inputValue('#r0 select'),'26');
       for (const width of [1280,1024,390]) {
         await page.setViewportSize({width,height:800});
-        for (const mode of [0,1,3,4,6,2]) {
+        for (const mode of [0,1,3,4,5,6,7,8,2]) {
           await page.selectOption('#model',String(mode));
           assert(await page.evaluate(() => document.body.scrollWidth<=innerWidth &&
             [...document.querySelectorAll('.row')].every(row =>

@@ -2,37 +2,42 @@
  [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@"x-apple.systempreferences:com.apple.BluetoothSettings"]];
 }
 -(void)tickOriginal{
- if(original.needsNeutral){
-    original.needsNeutral=NO;pad=nil;[self reset:nil];
+ if(original.needsNeutral||originalLeft.needsNeutral){
+    original.needsNeutral=NO;originalLeft.needsNeutral=NO;pad=nil;[self reset:nil];
  }
- if(original.last){
-    if(nowJG()-original.last>.2){
-       [self disarm];device.stringValue=JGText(@"Joy-Con (R)  /  入力停止",@"Joy-Con (R)  /  Input stopped");
-       detail.stringValue=JGText(@"再接続してから「再検索」を押してください",@"Reconnect, then click Rescan");
-       hint.stringValue=JGText(@"入力待ち",@"Waiting for input");live.stringValue=@"";retry.title=JGText(@"再検索",@"Rescan");return;
+ if(mode!=5||original.last){
+    JGAxis axes[2]={0};
+    uint32_t keys=0;
+    BOOL ok=YES;
+    for(int i=0;i<2;i++){
+       JGOriginal *link=i?original:originalLeft;
+       if(!link)continue;
+       BOOL fresh=link.last&&nowJG()-link.last<=.2;
+       NSTextField *line=(mode==8&&i)?detail:device;
+       line.stringValue=[NSString stringWithFormat:@"Joy-Con (%@)  /  %@",i?@"R":@"L",
+           fresh?JGText(@"接続済み",@"Connected"):JGText(@"Bluetooth 設定で接続してください",@"Pair in Bluetooth settings")];
+       if(!fresh){ok=NO;continue;}
+       JGFrame f=link.frame;
+       keys|=f.keys&(i?RIGHT_MASK:LEFT_MASK);
+       axes[i]=i?(JGAxis){f.x,f.y}:(JGAxis){f.lx,f.ly};
     }
-    JGFrame f=original.frame;
-    BOOL zr=(f.keys&128)!=0,a=(f.keys&8)!=0;
-    device.stringValue=JGText(@"Joy-Con (R)  /  接続済み",@"Joy-Con (R)  /  Connected");
-    detail.stringValue=JGText(@"初代 ・ Bluetooth HID",@"Original · Bluetooth HID");
-    retry.title=JGText(@"再検索",@"Rescan");
-    live.stringValue=zr?(a?@"ZR + A":@"ZR"):(a?@"A":JGText(@"スティック入力待ち",@"Waiting for stick input"));
-    if([pause.title isEqual:JGText(@"再開",@"Resume")]||!trusted){
-       [self disarm];hint.stringValue=trusted?JGText(@"一時停止中",@"Paused"):JGText(@"アクセシビリティを許可してください",@"Allow Accessibility access");return;
-    }
-    if(!ready){
-       if(f.keys||abs(f.x-2048)>420||abs(f.y-2048)>420){
-          hint.stringValue=JGText(@"ボタンとスティックを離してください",@"Release all buttons and sticks");return;
+    if(mode!=8)detail.stringValue=JGText(@"初代 ・ Bluetooth HID",@"Original · Bluetooth HID");
+    if(ok)for(int i=0;i<2;i++){
+       if(role[i]==JG_DISABLED){axes[i]=(JGAxis){0};continue;}
+       if(!ready){
+          if(fabs(axes[i].x-2048)>450||fabs(axes[i].y-2048)>450){
+             hint.stringValue=JGText(@"スティックを中央に戻してください",@"Center the stick");return;
+          }
+          center[i]=axes[i];
        }
-       center[1]=(JGAxis){f.x,f.y};ready=YES;held=NO;
+       axes[i]=(JGAxis){(axes[i].x-center[i].x)/1450.,(axes[i].y-center[i].y)/1450.};
     }
-    double x=(f.x-center[1].x)/1450.,y=(f.y-center[1].y)/1450.;
-    if(!f.keys)live.stringValue=[NSString stringWithFormat:@"X %+.2f    Y %+.2f",x,y];
-    [self originalOutputX:x y:y upX:0 upY:1 scroll:zr button:a];
-    return;
+    [self dispatchAxes:axes buttons:keys online:ok];return;
  }
+ // Fallback for macOS devices that only expose calibrated A and ZR.
  NSArray<GCController*> *list=GCController.controllers;
  if(!pad||![list containsObject:pad]){
+    [self disarm];
     pad=nil;
     for(GCController *c in list){
        NSString *name=[NSString stringWithFormat:@"%@ %@",c.vendorName,c.productCategory];
@@ -83,18 +88,10 @@
     action=key;stage=3;ready=NO;
     [prefs setObject:@[device.stringValue,stick,trigger,action,@(ux),@(uy)] forKey:@"mapping"];return;
  }
- if(!d[stick]||!b[trigger]||!b[action]){hint.stringValue=JGText(@"入力を再登録してください",@"Please recalibrate");return;}
+ if(!d[stick]||!b[trigger]||!b[action]){[self disarm];hint.stringValue=JGText(@"入力を再登録してください",@"Please recalibrate");return;}
  BOOL zr=b[trigger].isPressed,a=b[action].isPressed;
  if(!ready){ready=!zr&&!a&&hypot(x,y)<.25;hint.stringValue=JGText(@"ボタンとスティックを離してください",@"Release all buttons and sticks");return;}
- [self originalOutputX:x y:y upX:ux upY:uy scroll:zr button:a];
-}
--(void)originalOutputX:(double)x y:(double)y upX:(int)upX upY:(int)upY scroll:(BOOL)zr button:(BOOL)a{
- BOOL click=a&&!held;held=a;
- hint.stringValue=zr?JGText(@"ZR   •   縦スクロール",@"ZR   •   Scroll vertically"):JGText(@"カーソル移動    /    ZR でスクロール    /    A でクリック",@"Move pointer    /    ZR to scroll    /    A to click");
- NSString *title=zr?@"JG ↕":@"JG";
- if(![item.button.title isEqual:title])item.button.title=title;
- if(!trusted)return;
- Output o=step(&motion,x,y,upX,upY,zr,speed.doubleValue,wheel.doubleValue);
- if(reverse.state==NSControlStateValueOn)o.scroll=-o.scroll;
- sendOutput(o,click);
+ JGAxis axes[2]={0};
+ if(role[1]!=JG_DISABLED)axes[1]=(JGAxis){x*uy-y*ux,x*ux+y*uy};
+ [self dispatchAxes:axes buttons:(zr?128:0)|(a?8:0) online:YES];
 }

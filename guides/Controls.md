@@ -1,4 +1,4 @@
-# JoyGlide v0.4.5 ・ Appleシリコン向け実験版
+# JoyGlide v0.4.10 ・ Appleシリコン向け実験版
 macOS 13以降。Joy-Con 2 は縦持ち。右単体での移動とZRの機能は前版を継承します。機種ごとの実機検証は進行中です。
 
 ## ソースからの更新（配布ZIPは[日本語ガイド](../README.ja.md)を参照）
@@ -25,12 +25,12 @@ v0.4.5 では Joy-Con 2 の入力受信開始後、プレイヤーランプを1�
 | モード | 接続 | カーソル | スクロール | 左クリック |
 |---|---|---|---|---|
 | Joy-Con 2 右 | 右のSYNCを長押し | 右 | ZR＋右 | A |
-| Joy-Con 2 左 | 左のSYNCを長押し | 左 | ZL＋左 | L |
+| Joy-Con 2 左 | 左のSYNCを長押し | 左 | ZL＋左 | → |
 | Joy-Con 2 左右 | 両方のSYNCを順に長押し | 右 | 左 または ZR＋右 | A |
 | Switch 2 Pro | 本体のSYNCを長押し | 右 | 左 または ZR＋右 | A |
 | Switch Pro（初代） | MacのBluetooth設定で同期 | 右 | 左 または ZR＋右 | A相当 |
 
-Switch 2系はMacのBluetooth一覧に登録せずアプリが直接接続。近くの別の同型機は同期モードにしないでください。切断後は再検索し、左右モードなら両方を再度同期してください。両方の接続が揃うまで出力は停止します。スティックを離して中央を記録します。初代右Joy-Conは[初代右の接続ガイド](Legacy.md)を参照してください。この旧モードのみ自由割り当てはありません。
+Switch 2系はMacのBluetooth一覧に登録せずアプリが直接接続。近くの別の同型機は同期モードにしないでください。切断後は再検索し、左右モードなら両方を再度同期してください。両方の接続が揃うまで出力は停止します。スティックを離して中央を記録します。初代Joy-Conは[接続ガイド](Legacy.md)を参照してください。
 
 ## カスタマイズ
 - 右側のボタン名は押すと色が変わります。「一時停止」を押すとクリックなどを送らずにボタン名を確認できます。初代ProはmacOSの配置や予約ボタンの影響があるので、反応した項目に割り当ててください。HOMEボタン、キャプチャーボタンなどは入力が届かない場合があります。
@@ -43,3 +43,23 @@ Switch 2系はMacのBluetooth一覧に登録せずアプリが直接接続。近
 test.c は左右の広告、Pro識別、63バイトの模擬入力、軸と各ボタン、同時操作、スクロール切替を検証します。通信は独自仕様のため特にSwitch 2 Proは実機での確認が必要です。入力が違う場合は機種、表示されたボタン名や左右軸、接続状態を確認してください。
 https://github.com/JoeGeC/joycon2android/blob/main/docs/protocol.md
 https://github.com/Nadeflore/switch2-controllers/blob/main/controller.py
+
+## アプリとタブの切り替え / Switching apps and tabs
+
+v0.4.10では＋または−を押すと、接続中のディスプレイに表示中の通常ウィンドウを順番に前面に出します。Chromeで別ウィンドウとして開いた画面は個別に扱い、ウィンドウ内のタブは切り替えません。非表示・最小化した画面は対象外です。最初の画面に戻ったときに一覧を更新し、開いたままの画面の順番を保ちます。
+
+Rを押しながら＋を押すと、前面アプリに「次のタブ」（Control＋Tab）を送ります。左単体ではLと−を使います。両手モードでは「同時押し」で選んだボタンが共通で使われます。タブの動作はアプリによって異なります。
+
+In v0.4.10, tap + or − to cycle through standard windows on connected displays. Separate Chrome windows count individually. Tabs stay selected. Hidden and minimized windows are excluded. The list refreshes on each lap, preserving the order of windows that remain open.
+
+Hold R and tap + to send Next tab (Control+Tab) to the frontmost app. Use L and − in single-left mode. Paired mode uses the shared chord modifier. Tab behavior depends on the app.
+
+## Skydive 音声 / Skydive voice
+
+MacのJGメニューで「YでSkydive音声を切り替え」を有効にすると、このMacでのみYの通常押しが切り替わります。オフにすると保存済みの操作に戻ります。Skydiveを起動し、JoyGlideのアクセシビリティ権限を許可してください。
+
+押すたびにSkydiveのSessionメニューを確認します。Start Voiceが有効なら開始し、Stop Voiceが有効なら音声だけを停止します。停止を確認した後に小窓を隠します。専用の非表示操作がない場合、通常のウィンドウが開いていなければSkydiveを非表示にします。状態が判定できない場合は操作を送りません。メニュー名が異なるバージョンでは動作しないことがあります。
+
+In the Mac app’s JG menu, enable **Toggle Skydive voice with Y** to override a single Y tap on this Mac. Disable it to restore your saved action. Keep Skydive running and grant JoyGlide Accessibility access.
+
+Each tap checks the Session menu for an enabled Start Voice or Stop Voice command. After confirming that voice has stopped, JoyGlide hides the composer. If no separate hide command exists, JoyGlide hides Skydive only when no normal windows are open. An unknown state sends no command. Versions with different menu labels may not support this feature.

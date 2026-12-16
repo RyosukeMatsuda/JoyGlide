@@ -4,13 +4,13 @@ Reply in the contributor's language. Keep public user-facing documentation in En
 
 ## Purpose
 
-JoyGlide maps one-handed controller input to macOS mouse and keyboard actions. Preserve the default A click and ZR scroll on the right, L click and ZL scroll on the left. Users must be able to stop output from the JG menu. Prefer small changes that improve pointing, reading, switching apps and recovery after disconnects.
+JoyGlide maps one-handed controller input to macOS mouse and keyboard actions. Preserve the default A click and ZR scroll on the right, right directional button click and ZL scroll on the left. Users must be able to stop output from the JG menu. Prefer small changes that improve pointing, reading, switching apps and recovery after disconnects.
 
 ## Where to work
 
 | Area | Files |
 | --- | --- |
-| Bluetooth and report decoding | `src/controllers/` (Switch 2 BLE and original right Joy-Con HID) |
+| Bluetooth and report decoding | `src/controllers/` (Switch 2 BLE and original Joy-Con HID) |
 | Motion, gestures, macros and event output | `src/input/` |
 | App lifecycle and UI | `src/main.m`, `src/ui/` |
 | Local HTTP and configuration validation | `src/web/` |

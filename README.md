@@ -29,12 +29,14 @@
 
 ## Choose your controls
 
+The ZIP above is v0.4.5. For the current Studio defaults, [build v0.4.10 from source](guides/DEVELOPMENT.md). Tap + or − to cycle through open windows. Hold R and tap + for the next tab, or use L and − in single-left mode. [Control guide](guides/Controls.md)
+
 | Controller | Connection and defaults |
 | --- | --- |
-| Right or left Joy-Con 2 | Direct Bluetooth LE. Right uses A and ZR. Left uses L and ZL. |
+| Right or left Joy-Con 2 | Direct Bluetooth LE. Right uses A and ZR. Left uses → and ZL in v0.4.10. |
 | Both Joy-Con 2 or Switch 2 Pro | Right stick moves, left stick scrolls. Pair both halves separately. |
 | Original Switch Pro or generic gamepad | Pair in macOS. Generic mode uses the first extended gamepad recognized by macOS. |
-| Original right Joy-Con | [Pairing guide](guides/Legacy.md). Fixed controls. Direct Bluetooth HID input. |
+| Original Joy-Con (L), (R) or both | [Pairing guide](guides/Legacy.md). Button mapping via Bluetooth HID in v0.4.10. |
 
 Hardware testing is incomplete. Button availability may vary with macOS. [Controller details in Japanese](guides/Controls.md).
 

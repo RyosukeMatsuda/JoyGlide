@@ -20,7 +20,7 @@
  [scopes.menu addItem:NSMenuItem.separatorItem];
  [scopes addItemWithTitle:JGText(@"アプリ別の配置を追加…",@"Add app layout…")];scopes.lastItem.tag=1;
  if(scope.length){[scopes addItemWithTitle:JGText(@"このアプリの配置を削除…",@"Remove app layout…")];scopes.lastItem.tag=2;}
- scopes.hidden=mode==5;
+
 }
 -(void)scopeChanged:(NSPopUpButton*)sender{
  NSMutableDictionary *targets=[[prefs dictionaryForKey:[self targetsKey]] mutableCopy]?:[NSMutableDictionary dictionary];
@@ -48,7 +48,7 @@
 -(void)followApp:(NSNotification*)note{
  NSRunningApplication *app=note.userInfo[NSWorkspaceApplicationKey];
  NSString *key=app.bundleIdentifier;
- if(mode==5||!key||[key isEqual:NSBundle.mainBundle.bundleIdentifier])return;
+ if(!key||[key isEqual:NSBundle.mainBundle.bundleIdentifier])return;
  NSString *next=[prefs dictionaryForKey:[self targetsKey]][key]?key:nil;
  if(next!=scope&&![next isEqual:scope])[self selectScope:next];
 }

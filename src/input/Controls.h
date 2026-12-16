@@ -1,7 +1,7 @@
 #pragma once
 #include "Report.h"
 #include "Motion.h"
-enum { JG_OFF,JG_CLICK,JG_SECONDARY,JG_MIDDLE,JG_SHIFT_SCROLL,JG_PREVIOUS,JG_NEXT,JG_BACK,JG_FORWARD,JG_CLOSE_TAB,JG_NEW_TAB,JG_ENTER,JG_SPACE,JG_ESC,JG_UP,JG_DOWN,JG_LEFT,JG_RIGHT,JG_PGUP,JG_PGDOWN,JG_ZOOMIN,JG_ZOOMOUT,JG_COPY,JG_PASTE,JG_UNDO,JG_CUSTOM };
+enum { JG_OFF,JG_CLICK,JG_SECONDARY,JG_MIDDLE,JG_SHIFT_SCROLL,JG_PREVIOUS,JG_NEXT,JG_BACK,JG_FORWARD,JG_CLOSE_TAB,JG_NEW_TAB,JG_ENTER,JG_SPACE,JG_ESC,JG_UP,JG_DOWN,JG_LEFT,JG_RIGHT,JG_PGUP,JG_PGDOWN,JG_ZOOMIN,JG_ZOOMOUT,JG_COPY,JG_PASTE,JG_UNDO,JG_CUSTOM,JG_VOLUME_UP=29,JG_VOLUME_DOWN,JG_FOCUS_NEXT };
 enum { JG_CURSOR, JG_SCROLL, JG_DISABLED };
 typedef struct {double x,y;} JGAxis;
 static Output combine(Motion *states,JGAxis *axes,int *roles,int shift,double speed,double wheel){
@@ -19,11 +19,18 @@ static uint32_t activeMask(int mode){
  case 1:return LEFT_MASK;
  case 2:return RIGHT_MASK|LEFT_MASK;
  case 3:return PRO_MASK;
+ case 5:return RIGHT_MASK&~(1u<<14);
+ case 7:return LEFT_MASK;
+ case 8:return (LEFT_MASK|RIGHT_MASK)&~(1u<<14);
  case 6:
  case 4:return PRO_MASK&~((3u<<24)|(1u<<14));
  default:return 0;
  }
 }
+static int originalMode(int m){return m==5||m==7||m==8;}
+static int leftOnly(int m){return m==1||m==7;}
+static int rightOnly(int m){return m==0||m==5;}
+static int defaultModifier(int m){return leftOnly(m)?22:6;}
 static int scrollHeld(uint32_t keys,const int *mapping){
  for(int i=0;i<26;i++)if((keys&(1u<<i))&&mapping[i]==JG_SHIFT_SCROLL)return 1;
  return 0;

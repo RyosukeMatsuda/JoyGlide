@@ -5,7 +5,7 @@ static BOOL validNum(id x,int low,int high){
  return [x isKindOfClass:NSNumber.class]&&[x doubleValue]==[x intValue]&&[x intValue]>=low&&[x intValue]<=high;
 }
 static BOOL validAction(id a){
- if(validNum(a,0,JG_CUSTOM-1))return YES;
+ if(validNum(a,0,JG_CUSTOM-1)||validNum(a,JG_VOLUME_UP,JG_VOLUME_DOWN))return YES;
  if(![a isKindOfClass:NSArray.class])return NO;
  NSArray *v=a;
  return v.count==3&&validNum(v[0],0,127)&&validNum(v[1],0,0x1e0000)&&!([v[1] intValue]&~0x1e0000)&&[v[2] isKindOfClass:NSString.class]&&[v[2] length]<=48;

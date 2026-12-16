@@ -4,17 +4,17 @@
  NSString *storage=target.length?[[self baseStorage] stringByAppendingFormat:@".%@",target]:[self baseStorage];
  NSDictionary *shared=[prefs dictionaryForKey:storage]?:@{};
  NSMutableArray *values=[NSMutableArray array];
- for(int i=0;i<26;i++)[values addObject:(activeMask(mode)&(1u<<i))?(shared[names[i]]?:@((i==3||(mode==1&&i==22))?JG_CLICK:(i==7||(mode==1&&i==23))?JG_SHIFT_SCROLL:JG_OFF)):@0];
+ for(int i=0;i<26;i++)[values addObject:(activeMask(mode)&(1u<<i))?(shared[names[i]]?:defaultAction(mode,JG_TAP,i)):@0];
  NSMutableArray *layers=[NSMutableArray array];
  for(int j=1;j<=3;j++){
     NSMutableArray *row=[NSMutableArray array];
-    for(int i=0;i<26;i++)[row addObject:shared[[self binding:i layer:j]]?:@0];
+    for(int i=0;i<26;i++)[row addObject:shared[[self binding:i layer:j]]?:defaultAction(mode,j,i)];
     [layers addObject:row];
  }
- return @{@"mode":@(mode),@"targets":targets,@"scope":target,@"gestures":layers,@"modifier":shared[@"modifier"]?:@(mode==1?8:0),@"buttons":values,@"sticks":@[@(mode==0?JG_DISABLED:[shared[@"leftStick"]?:@(mode>=2?JG_SCROLL:JG_CURSOR) intValue]),@(mode==1?JG_DISABLED:[shared[@"rightStick"]?:@(JG_CURSOR) intValue])],@"speed":@(speed.integerValue),@"wheel":@(wheel.integerValue),@"reverse":@(reverse.state==NSControlStateValueOn)};
+ return @{@"mode":@(mode),@"targets":targets,@"scope":target,@"gestures":layers,@"modifier":shared[@"modifier"]?:@(defaultModifier(mode)),@"buttons":values,@"sticks":@[@(rightOnly(mode)?JG_DISABLED:[shared[@"leftStick"]?:@(!leftOnly(mode)?JG_SCROLL:JG_CURSOR) intValue]),@(leftOnly(mode)?JG_DISABLED:[shared[@"rightStick"]?:@(JG_CURSOR) intValue])],@"speed":@(speed.integerValue),@"wheel":@(wheel.integerValue),@"reverse":@(reverse.state==NSControlStateValueOn)};
 }
 -(BOOL)loadConfig:(NSDictionary*)c{
- if(![c isKindOfClass:NSDictionary.class]||(!validNum(c[@"mode"],0,4)&&!validNum(c[@"mode"],6,6))||!validNum(c[@"speed"],JG_SPEED_MIN,JG_SPEED_MAX)||!validNum(c[@"wheel"],JG_SPEED_MIN,JG_SPEED_MAX)||!validNum(c[@"reverse"],0,1))return NO;
+ if(![c isKindOfClass:NSDictionary.class]||!validNum(c[@"mode"],0,8)||!validNum(c[@"speed"],JG_SPEED_MIN,JG_SPEED_MAX)||!validNum(c[@"wheel"],JG_SPEED_MIN,JG_SPEED_MAX)||!validNum(c[@"reverse"],0,1))return NO;
  NSArray *bs=c[@"buttons"],*ss=c[@"sticks"];
  if(![bs isKindOfClass:NSArray.class]||bs.count!=26||![ss isKindOfClass:NSArray.class]||ss.count!=2||!validNum(ss[0],0,2)||!validNum(ss[1],0,2))return NO;
  int m=[c[@"mode"] intValue];
@@ -39,7 +39,7 @@
     if(!(activeMask(m)&(1u<<i)))continue;
     id val=row[i];
     if(j&&[val isEqual:@(JG_SHIFT_SCROLL)])return NO;
-    if(!validAction(val)&&!validMacro(val))return NO;
+    if(!validNum(val,JG_FOCUS_NEXT,JG_FOCUS_NEXT)&&!validAction(val)&&!validMacro(val))return NO;
     dict[[self binding:i layer:j]]=val;
    }
  }

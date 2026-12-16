@@ -40,10 +40,14 @@ static void verifyReports(void){
    assert(f.x==x&&f.y==y&&!!(f.keys&8)==((x>>3)&1)&&!!(f.keys&128)==((x>>7)&1));
  }
  uint8_t right[49]={0x30,0,0,0x88,0,0,0,0,0,0x6f,0xd8,0x77};
- assert(parseOriginalRight(right,sizeof right,&f));
+ assert(parseOriginal(right,sizeof right,&f));
  assert(f.x==2159 && f.y==1917 && f.keys==0x88);
- assert(!parseOriginalRight(right,48,&f));
- right[0]=0x3f;assert(!parseOriginalRight(right,49,&f));
+ assert(!parseOriginal(right,48,&f));
+ right[4]=0x29;right[5]=0xc4;right[6]=0x34;right[7]=0x12;right[8]=0xab;
+ assert(parseOriginal(right,49,&f)&&f.lx==0x234&&f.ly==0xab1);
+ assert((f.keys&activeMask(7))==0xc42900 && (f.keys&activeMask(5))==0x88);
+ assert(activeMask(8)==(activeMask(7)|activeMask(5)));
+ right[0]=0x3f;assert(!parseOriginal(right,49,&f));
  puts("BLE and original Joy-Con report tests passed");
 }
 static void verifyControls(void){

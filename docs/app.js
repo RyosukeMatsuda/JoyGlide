@@ -4,11 +4,12 @@ sessionStorage.removeItem('jg.secret');
 const $=s=>document.getElementById(s);
 let models,keys,actions,stickNames;
 function localizeChoices(){
- models=[tr('Joy-Con 2 (R)'),tr('Joy-Con 2 (L)'),tr('Joy-Con 2 (L) + (R)'),tr('Nintendo Switch 2 Proコントローラー'),tr('Nintendo Switch Proコントローラー'),tr('Joy-Con (R) · Mac専用'),tr('汎用パッド（Xbox・PS）')];
+ models=[tr('Joy-Con 2 (R)'),tr('Joy-Con 2 (L)'),tr('Joy-Con 2 (L) + (R)'),tr('Nintendo Switch 2 Proコントローラー'),tr('Nintendo Switch Proコントローラー'),'Joy-Con (R)',tr('汎用パッド（Xbox・PS）'),'Joy-Con (L)','Joy-Con (L) + (R)'];
  keys=['Y','X','B','A',tr('SR 右'),tr('SL 右'),'R','ZR','−','＋',tr('R押し込み'),tr('L押し込み'),'HOME',tr('キャプチャー'),'C','','↓','↑','→','←',tr('SR 左'),tr('SL 左'),'L','ZL','GR','GL'];
  actions=[tr('なし'),tr('左クリック'),tr('右クリック'),tr('中央クリック'),tr('押している間スクロール'),tr('前のタブ'),tr('次のタブ'),tr('戻る'),tr('進む'),tr('タブを閉じる'),tr('新しいタブ'),'Return','Space','Esc','↑','↓','←','→','Page Up','Page Down',tr('拡大'),tr('縮小'),tr('コピー'),tr('ペースト'),tr('取り消す'),tr('キーを記録…')];
  stickNames=[tr('カーソル移動'),tr('縦スクロール'),tr('無効')];
- $('model').replaceChildren();options($('model'),models);$('model').options[5].hidden=true;
+ actions[29]=tr('音量を上げる');actions[30]=tr('音量を下げる');actions[31]=tr('次のアプリへ');
+ $('model').replaceChildren();options($('model'),models);
  $('stepType').replaceChildren();
  actions.forEach((name,i)=>{if(i>0&&i!==4&&i<25)$('stepType').add(new Option(name,i))});
 }
@@ -17,13 +18,20 @@ function buttonName(i){
  if(i>=16&&i<=19)return tr('方向ボタン')+' '+keys[i];
  return keys[i]+tr('ボタン')+(i>=24?tr('（背面）'):'');
 }
-const masks=[0x56ff,0xff2900,0xff7fff,0x3cf7fcf,0xcf3fcf,0,0xcf3fcf],order=[7,23,6,22,3,2,1,0,17,16,19,18,10,11,9,8,12,14,13,4,5,20,21,24,25],
+const masks=[0x56ff,0xff2900,0xff7fff,0x3cf7fcf,0xcf3fcf,0x16ff,0xcf3fcf,0xff2900,0xff3fff],order=[7,23,6,22,3,2,1,0,17,16,19,18,10,11,9,8,12,14,13,4,5,20,21,24,25],
 cache='jg4.',store=(k,v)=>localStorage.setItem(cache+k,JSON.stringify(v)),get=k=>JSON.parse(localStorage.getItem(cache+k)||'null');
+const layout=m=>({5:0,7:1,8:2})[m]??m;
 function defaults(m){
- const buttons=Array(26).fill(0);if(m===1){buttons[22]=1;buttons[23]=4}else{buttons[3]=1;buttons[7]=4}
- return {mode:m,buttons,sticks:[m===0?2:m===1?0:1,m===1?2:0],speed:19,wheel:15,reverse:false}
+ const buttons=Array(26).fill(0),gestures=Array.from({length:3},()=>Array(26).fill(0));
+ const side=layout(m),left=side===1;
+ const [,x,b,a]=left?[19,17,16,18]:[0,1,2,3];
+ buttons[a]=1;buttons[left?23:7]=4;
+ for(const i of [8,9])if(masks[m]&(1<<i)){buttons[i]=31;gestures[2][i]=6;}
+ gestures[2][x]=29;gestures[2][b]=30;
+ return {mode:m,buttons,gestures,modifier:left?22:6,includeGestures:true,
+   sticks:[side===0?2:left?0:1,left?2:0],speed:19,wheel:15,reverse:false}
 }
-let c=get('draft')||defaults(0),selected=c.mode===1?22:3,recording=null,secret='',timer,lastKeys=0;
+let c=get('draft')||defaults(0),selected=layout(c.mode)===1?18:3,recording=null,secret='',timer,lastKeys=0;
 
 const active=i=>!!(masks[c.mode]&(1<<i));
 function msg(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,4200)}
@@ -59,7 +67,7 @@ function diagram(){
  key(right?12:13,-16*side,256,13,right?'⌂':'◉');if(right)key(14,-16,300,12);
  svg+='</g>';
  }
- if(c.mode<3){if(c.mode!==0)joy(c.mode===2?147:250,false);if(c.mode!==1)joy(c.mode===2?353:250,true)}
+ if(layout(c.mode)<3){if(layout(c.mode)!==0)joy(layout(c.mode)===2?147:250,false);if(layout(c.mode)!==1)joy(layout(c.mode)===2?353:250,true)}
  else{
  svg+='<path filter="url(#shadow)" d="M143 65Q95 54 69 125L24 291Q16 363 86 333L153 261Q250 246 347 261L414 333Q484 363 476 291L431 125Q405 54 357 65Z" fill="url(#body)" stroke="#505668"/>';
  key(22,91,70,16);key(6,409,70,16);
@@ -124,8 +132,8 @@ function select(i,scroll=false){
  }
 }
 function column(i){
- if(c.mode===0)return [7,9,0,4,5,10].includes(i)?'left':'right';
- if(c.mode===1)return [22,17,19,16,13,11].includes(i)?'left':'right';
+ if(layout(c.mode)===0)return [7,9,0,4,5,10].includes(i)?'left':'right';
+ if(layout(c.mode)===1)return [22,17,19,16,13,11].includes(i)?'left':'right';
  return [22,23,8,11,13,16,17,18,19,20,21,25].includes(i)?'left':'right';
 }
 function drawLines(){
@@ -175,9 +183,9 @@ function render(){
  $('help').textContent=[tr('図のボタンをクリックして割り当てを変更'),tr('0.45秒押し続けると実行。短く押すと通常の操作。'),tr('離してから0.26秒以内にもう一度押すと実行。'),tr('先に押すボタンの通常操作も有効です。不要なら通常押しを「なし」に。')][layer];
 
  $('model').value=c.mode;
- if(!active(selected))selected=c.mode===1?22:3;
+ if(!active(selected))selected=layout(c.mode)===1?18:3;
  diagram();$('left').replaceChildren();$('right').replaceChildren();$('roles').replaceChildren();
- const ordered=c.mode===0?[7,6,9,3,4,2,0,1,10,12,5,14]:order;
+ const ordered=layout(c.mode)===0?[7,6,9,3,4,2,0,1,10,12,5,14]:order;
  ordered.filter(active).forEach(i=>{
  let r=document.createElement('div'),b=document.createElement('b'),s=document.createElement('select');
  r.dataset.k=i;r.id='r'+i;r.className='row';r.onclick=e=>{if(e.target===s)select(i);else pickButton(i)};s.onfocus=()=>select(i);b.textContent=keys[i];b.title=buttonName(i);s.setAttribute('aria-label',keys[i]+tr(' の操作'));options(s,actions);
@@ -192,20 +200,20 @@ function render(){
    const op=+s.value;s.value=previous;
    if(op===27)openMacro(i);
    else if(op===25){recording=i;openRecorder()}
-   else if(op<25){if(layer)c.includeGestures=true;bindings()[i]=op;draft();render();select(i)}
+   else if(op<25||op===29||op===30||op===31){if(layer)c.includeGestures=true;bindings()[i]=op;draft();render();select(i)}
  };
- if(s.disabled){s.add(new Option(tr('先に押す'),29));s.value=29}
+ if(s.disabled){s.add(new Option(tr('先に押す'),-1));s.value=-1}
  r.classList.toggle('assigned',!!a);
  r.append(b,s);$(column(i)).append(r);
  });
- c.sticks.forEach((v,i)=>{if(c.mode===i)return;let l=document.createElement('label'),s=document.createElement('select');options(s,stickNames);s.value=v;s.onchange=()=>{c.sticks[i]=+s.value;draft();render()};l.textContent=i?tr('Rスティック'):tr('Lスティック');l.append(s);$('roles').append(l)});
+ c.sticks.forEach((v,i)=>{if(layout(c.mode)===i)return;let l=document.createElement('label'),s=document.createElement('select');options(s,stickNames);s.value=v;s.onchange=()=>{c.sticks[i]=+s.value;draft();render()};l.textContent=i?tr('Rスティック'):tr('Lスティック');l.append(s);$('roles').append(l)});
  for(let k of ['speed','wheel']){$(k).value=c[k];$(k[0]+'v').value=c[k];$(k).oninput=()=>{c[k]=+$(k).value;$(k[0]+'v').value=c[k];draft()}}
  $('reverse').checked=c.reverse;$('reverse').onchange=()=>{c.reverse=$('reverse').checked;draft()};
  select(selected);drawLines();highlight(lastKeys)
 }
 
-$('model').onchange=e=>{let m=+e.target.value;layer=0;selected=m===1?22:3;c=get('mode'+m)||defaults(m);draft();render()};
-$('reset').onclick=()=>{if(confirm(tr('表示中の押し方だけ初期化しますか？'))){if(layer){c.includeGestures=true;bindings().fill(0);}else c.buttons=defaults(c.mode).buttons;draft();render()}};
+$('model').onchange=e=>{let m=+e.target.value;layer=0;selected=layout(m)===1?18:3;c=get('mode'+m)||defaults(m);draft();render()};
+$('reset').onclick=()=>{if(confirm(tr('表示中の押し方だけ初期化しますか？'))){if(layer){c.includeGestures=true;const base=defaults(c.mode);c.gestures[layer-1]=base.gestures[layer-1];if(layer===3)c.modifier=base.modifier;}else c.buttons=defaults(c.mode).buttons;draft();render()}};
 const codes={Space:49,Enter:36,Escape:53,Tab:48,Backspace:51,Delete:117,ArrowRight:124,ArrowLeft:123,ArrowDown:125,ArrowUp:126,PageDown:121,PageUp:116,Home:115,End:119,Slash:44,Comma:43,Period:47,Minus:27,Equal:24,BracketLeft:33,BracketRight:30,Semicolon:41,Quote:39,Backslash:42,Backquote:50};
 'ASDFH GZXCV BQWERYT'.split('').forEach((k,i)=>{if(k!==' ')codes['Key'+k]=i});
 Object.assign(codes,{KeyG:5,KeyZ:6,KeyX:7,KeyC:8,KeyV:9,KeyB:11,KeyQ:12,KeyW:13,KeyE:14,KeyR:15,KeyY:16,KeyT:17,KeyO:31,KeyU:32,KeyI:34,KeyP:35,KeyL:37,KeyJ:38,KeyK:40,KeyN:45,KeyM:46});
@@ -331,7 +339,7 @@ function payload(){
  return {op:includeGestures||c.scope||c.mode===6?'apply2':'apply',config};
 }
 function receive(state){
- if(state.mode===5)return msg(tr('初代右はMac版で設定してください'));
+
  const {targets:list,...config}=state;
  targets=list||{};targetMode=config.mode;
  c=config;c.includeGestures=!!c.gestures;prepare();draft();render();

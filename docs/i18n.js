@@ -1,7 +1,10 @@
 'use strict';
 const english = {
+  "初代Joy-Conの割り当て・画面切り替え・音量操作にはMac版 v0.4.10 以降が必要です。": "Original Joy-Con mapping, window switching and volume controls require JoyGlide for Mac v0.4.10 or later.",
+  "次のアプリへ": "Next app",
+  "音量を上げる": "Volume up",
+  "音量を下げる": "Volume down",
   "Nintendo Switch Proコントローラー": "Nintendo Switch Pro Controller",
-  "Joy-Con (R) · Mac専用": "Joy-Con (R) · Mac only",
   "汎用パッド（Xbox・PS）": "Gamepad (Xbox, PS)",
   "SR 右": "SR (R)",
   "SL 右": "SL (R)",
@@ -64,7 +67,6 @@ const english = {
   "キーを同時に押してください。Esc でキャンセル。": "Press the keys together. Esc cancels.",
   "のショートカット": "shortcut",
   "このキーは未対応です。別のキーを入力してください。": "Unsupported key. Try a different one.",
-  "初代右はMac版で設定してください": "Configure Joy-Con (R) in the Mac app.",
   "Macの設定を読み込みました": "Loaded settings from Mac",
   "Mac 接続済み": "Mac connected",
   "Mac 未接続": "Mac offline",
