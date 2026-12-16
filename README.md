@@ -7,11 +7,11 @@
 <p align="center">Move the pointer with the stick, click with A, and hold ZR to scroll through a paper.</p>
 
 <p align="center">
-  <a href="https://github.com/RyosukeMatsuda/JoyGlide/releases/download/v0.4.5/JoyGlide-v0.4.5-macOS-arm64.zip"><img src="assets/download.svg" width="256" alt="Download for Mac"/></a>
+  <a href="https://github.com/RyosukeMatsuda/JoyGlide/releases/download/v0.4.12/JoyGlide-v0.4.12-macOS-arm64.zip"><img src="assets/download.svg" width="256" alt="Download for Mac"/></a>
 </p>
 
-<p align="center">v0.4.5 prerelease · Apple silicon · macOS 13+ · <a href="LICENSE">MIT</a><br/>
-  <a href="https://github.com/RyosukeMatsuda/JoyGlide/releases/tag/v0.4.5">Release notes</a> · <a href="https://github.com/RyosukeMatsuda/JoyGlide/releases/download/v0.4.5/JoyGlide-v0.4.5-macOS-arm64.zip.sha256">SHA-256</a> · <a href="https://ryosukematsuda.github.io/JoyGlide/?lang=en">JoyGlide Studio</a>
+<p align="center">v0.4.12 prerelease · Apple silicon · macOS 13+ · <a href="LICENSE">MIT</a><br/>
+  <a href="https://github.com/RyosukeMatsuda/JoyGlide/releases/tag/v0.4.12">Release notes</a> · <a href="https://github.com/RyosukeMatsuda/JoyGlide/releases/download/v0.4.12/JoyGlide-v0.4.12-macOS-arm64.zip.sha256">SHA-256</a> · <a href="https://ryosukematsuda.github.io/JoyGlide/?lang=en">JoyGlide Studio</a>
 </p>
 
 **Language** · Choose English or Japanese beside the version on Mac or in the top right of Studio. Each remembers its own selection.
@@ -29,7 +29,7 @@
 
 ## Choose your controls
 
-The ZIP above is v0.4.5. For the current Studio defaults, [build v0.4.12 from source](guides/DEVELOPMENT.md). Press either stick to send Tab and accept a suggestion in apps that support it. Tap ZR (ZL on a single left controller) to lock or unlock scrolling. Hold for 0.45 seconds or longer to scroll temporarily. Tap + or − to cycle through open windows. Hold R and tap + for the next tab, or use L and − in single-left mode. [Control guide](guides/Controls.md)
+Press either stick to send Tab and accept a suggestion in apps that support it. Tap ZR (ZL on a single left controller) to lock or unlock scrolling. Hold for 0.45 seconds or longer to scroll temporarily. Tap + or − to cycle through open windows. Hold R and tap + for the next tab, or use L and − in single-left mode. [Control guide](guides/Controls.md)
 
 | Controller | Connection and defaults |
 | --- | --- |

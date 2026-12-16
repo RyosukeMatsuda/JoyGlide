@@ -7,11 +7,11 @@
 <p align="center">スティックでカーソルを動かし、Aでクリック。ZRを押しながら論文をスクロール。</p>
 
 <p align="center">
-  <a href="https://github.com/RyosukeMatsuda/JoyGlide/releases/download/v0.4.5/JoyGlide-v0.4.5-macOS-arm64.zip"><img src="assets/download-ja.svg" width="256" alt="Mac版をダウンロード"/></a>
+  <a href="https://github.com/RyosukeMatsuda/JoyGlide/releases/download/v0.4.12/JoyGlide-v0.4.12-macOS-arm64.zip"><img src="assets/download-ja.svg" width="256" alt="Mac版をダウンロード"/></a>
 </p>
 
-<p align="center">v0.4.5 プレリリース · Apple silicon · macOS 13+ · <a href="LICENSE">MIT</a><br/>
-  <a href="https://github.com/RyosukeMatsuda/JoyGlide/releases/tag/v0.4.5">リリース情報</a> · <a href="https://github.com/RyosukeMatsuda/JoyGlide/releases/download/v0.4.5/JoyGlide-v0.4.5-macOS-arm64.zip.sha256">SHA-256</a> · <a href="https://ryosukematsuda.github.io/JoyGlide/?lang=ja">JoyGlide Studio</a>
+<p align="center">v0.4.12 プレリリース · Apple silicon · macOS 13+ · <a href="LICENSE">MIT</a><br/>
+  <a href="https://github.com/RyosukeMatsuda/JoyGlide/releases/tag/v0.4.12">リリース情報</a> · <a href="https://github.com/RyosukeMatsuda/JoyGlide/releases/download/v0.4.12/JoyGlide-v0.4.12-macOS-arm64.zip.sha256">SHA-256</a> · <a href="https://ryosukematsuda.github.io/JoyGlide/?lang=ja">JoyGlide Studio</a>
 </p>
 
 **表示言語** · Mac版ではバージョンの横、Studioでは右上から日本語と英語を選べます。選択はそれぞれ保存されます。
@@ -20,7 +20,7 @@
 
 ![JoyGlide Studioで左右のコントローラーと23項目の配置を一覧表示](assets/studio-ja.png)
 
-上の配布ZIPは v0.4.5 です。最新のStudioの初期配置を使うには、[ソースから v0.4.12 をビルド](guides/DEVELOPMENT.md)してください。左右のスティックを押し込むとTabを送信し、対応アプリでは入力候補を確定できます。ZR（左単体はZL）は短押しでスクロールを固定・解除、0.45秒以上の長押しで一時スクロールです。＋または−で画面を循環し、R＋プラスで次のタブへ移ります。左単体ではL＋マイナスです。[操作ガイド](guides/Controls.md)
+左右のスティックを押し込むとTabを送信し、対応アプリでは入力候補を確定できます。ZR（左単体はZL）は短押しでスクロールを固定・解除、0.45秒以上の長押しで一時スクロールです。＋または−で画面を循環し、R＋プラスで次のタブへ移ります。左単体ではL＋マイナスです。[操作ガイド](guides/Controls.md)
 
 ## 最初の接続
 

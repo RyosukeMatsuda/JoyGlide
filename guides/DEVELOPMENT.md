@@ -22,7 +22,7 @@ Keep one signing identity for development if possible. Store its 40-character SH
 Download the ZIP and its matching digest into the same directory, then run the following command. Confirm that the output ends in `OK`. Do not use a mismatched archive.
 
 ```sh
-shasum -a 256 -c JoyGlide-v0.4.5-macOS-arm64.zip.sha256
+shasum -a 256 -c JoyGlide-v0.4.12-macOS-arm64.zip.sha256
 ```
 
 ZIPとチェックサムを同じフォルダに置き、そのフォルダで上記を実行します。不一致の場合は開かないでください。
