@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="52" viewBox="0 0 256 52">
+<title>Mac版をダウンロード</title>
+<rect x="1" y="1" width="254" height="50" rx="13" fill="#2457ed" stroke="#87a7ff"/>
+<path d="M29 15v15m-6-6 6 6 6-6M19 31v5h20v-5" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="143" y="32" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="600" font-size="16" fill="white">Mac版をダウンロード</text>
+</svg>

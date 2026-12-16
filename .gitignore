@@ -1,0 +1,68 @@
+# macOS metadata
+.DS_Store
+._*
+__MACOSX/
+.Spotlight-V100/
+.Trashes/
+
+# Local builds, app bundles and distribution archives
+/build/
+/out/
+/dist/
+.build/
+DerivedData/
+*.app/
+*.dSYM/
+*.xcarchive/
+*.xcresult/
+*.o
+*.obj
+*.d
+*.pch
+*.profraw
+*.profdata
+*.zip
+*.dmg
+*.pkg
+*.tar.gz
+
+# Executables produced by Install.command or local test builds
+/JoyGlide
+/test
+/tests
+/test_local
+/localtest
+/a.out
+
+# Per-user editor settings, automation logs and scratch files
+xcuserdata/
+*.xcuserstate
+.vscode/
+.idea/
+.playwright-mcp/
+.claude/settings.local.json
+*.log
+*.tmp
+*.bak
+*.swp
+*~
+
+# Local environment and signing material
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*.mobileprovision
+*.provisionprofile
+
+# Local archives and editor credentials
+*.bundle
+*.keychain-db
+*.cer
+*.crt
+*.der
+*.jks

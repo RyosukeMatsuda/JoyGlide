@@ -1,0 +1,50 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src http://127.0.0.1:49316; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JoyGlide — コントローラー設定</title><link rel="stylesheet" href="style.css?v=040r"></head><body>
+<header><div class="wrap bar"><div class="logo"><svg viewBox="0 0 40 40" width="34"><rect width="40" height="40" rx="12" fill="#2457ed"/><path d="M18 9v13a5 5 0 0 1-10 0M24 30V17a5 5 0 0 1 10 0" stroke="white" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="11" cy="12" r="2" fill="white"/><circle cx="31" cy="27" r="2" fill="white"/></svg>JoyGlide <small>v0.4.0</small></div><div class="bar"><span id="status">Mac 未接続</span><button id="connect">Macと接続</button></div></div></header>
+<main class="wrap">
+<div class="title bar"><h1>コントローラー設定</h1><div class="bar tools"><button id="copy">設定をコピー</button><button id="apply" class="primary">Macに反映</button></div></div>
+<div class="workspace">
+<section class="viewer">
+<div class="bar"><select id="model" aria-label="コントローラー"></select><span id="padstate">プレビュー</span></div>
+<label class="scope">配置 <select id="scope"><option value="">共通の配置</option></select></label>
+<div id="drawing"></div>
+<div class="foot"><div id="telemetry">図のボタンを選んで編集できます</div><div id="chips"></div></div>
+</section>
+<section class="edit">
+<div class="bar tabs" role="group" aria-label="設定の種類"><button class="active" id="buttons">ボタン</button><button id="sticks">スティック</button></div>
+<div id="mapping">
+<div class="bar sub"><h2>ボタン割り当て</h2><button class="link" id="reset">初期化</button></div>
+<div id="layers" role="group" aria-label="押し方"><button>通常押し</button><button>長押し</button><button>二度押し</button><button>同時押し</button></div>
+<div id="combo" hidden><label>先に押すボタン <select id="modifier"></select></label></div>
+<p id="help"></p>
+<div id="rows"></div>
+</div>
+<div id="motion" hidden><h2>スティック設定</h2><div id="roles"></div><label>カーソル速度 <output id="sv"></output><input type="range" id="speed" min="2" max="46"></label><label>スクロール速度 <output id="wv"></output><input type="range" id="wheel" min="2" max="46"></label><label><input type="checkbox" id="reverse">スクロール方向を反転</label><p>速度と反転はすべての機種で共通です。</p></div>
+</section></div>
+<div class="bar bottom"><span id="hint">下書きはこのブラウザに保存されます</span><button class="link" id="read">Macから読み込む</button></div>
+</main>
+<dialog id="pair"><form id="pairForm"><h2>JoyGlide v0.4.0 と接続</h2><p>同じMacでメニューバーの JG を開き、「Web 設定を開く」を押します。コピーされたコードを下に貼り付けてください。</p><input id="token" type="password" placeholder="接続コードをペースト" aria-label="接続コード" autocomplete="off" required><p id="why">ローカルネットワークへのアクセスを許可してください。コードは30分間有効です。コピー後60秒以内に貼り付けてください。</p><div class="bar"><button type="button" id="cancel">閉じる</button><button class="primary">接続する</button></div></form></dialog>
+<dialog id="macro" aria-labelledby="macroTitle">
+<div class="bar"><h2 id="macroTitle">マクロ</h2><small id="count"></small></div>
+<p>上から順に1回実行します。各操作の前に待つ時間をミリ秒で指定します（1000 ms ＝ 1秒）。</p>
+<div class="step header"><span>順</span><span>操作</span><span>待ち ms</span></div>
+<div id="sequence"></div>
+<div class="add"><select id="stepType" aria-label="追加する操作"></select><button id="addStep">＋ 追加</button><button id="addKey">＋ キーを記録</button></div>
+<p>操作名をクリックするとキーを記録し直せます。再生中はMac版の「一時停止」で中断できます。</p>
+<div class="bar"><button id="discardMacro">キャンセル</button><button class="primary" id="saveMacro">マクロを保存</button></div>
+</dialog>
+<dialog id="record" aria-labelledby="recordTitle">
+<h2 id="recordTitle">ショートカットを登録</h2>
+<div id="preview" role="status" aria-live="polite"></div>
+<p id="keyHint">キーを同時に押してください。Esc でキャンセル。</p>
+<details id="manual"><summary>Macやブラウザが先に反応するとき</summary>
+<p>修飾キーを選び、最後のキーだけを押すか、Space をクリックします。</p>
+<div id="keyMods">
+<label><input type="checkbox" value="1048576">⌘ Cmd</label>
+<label><input type="checkbox" value="262144">⌃ Ctrl</label>
+<label><input type="checkbox" value="524288">⌥ Opt</label>
+<label><input type="checkbox" value="131072">⇧ Shift</label>
+</div>
+<button id="useSpace">Space</button></details>
+<div class="bar"><button id="abort">キャンセル</button><button class="primary" id="confirmKey" disabled>登録 ↵</button></div></dialog>
+<dialog id="fallback"><h2>設定の転送</h2><p>下の設定をコピーして、JoyGlideの「コピーを取込」を押してください。</p><textarea readonly id="payload"></textarea><button id="done">閉じる</button></dialog>
+<div role="status" id="toast" hidden></div><script src="app.js?v=040r"></script></body></html>

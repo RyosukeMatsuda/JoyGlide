@@ -1,0 +1,36 @@
+# Working on JoyGlide
+
+Reply in the contributor's language. Keep public user-facing documentation in English and Japanese. Read README.md, README.ja.md and SECURITY.md before changing input or permissions.
+
+## Purpose
+
+JoyGlide maps one-handed controller input to macOS mouse and keyboard actions. Preserve the default A click and ZR scroll on the right, L click and ZL scroll on the left. Users must be able to stop output from the JG menu. Prefer small changes that improve pointing, reading, switching apps and recovery after disconnects.
+
+## Where to work
+
+| Area | Files |
+| --- | --- |
+| Bluetooth and report decoding | Link.h, Report.h |
+| Stick motion and gesture timing | Motion.h, Controls.h, test.c |
+| UI, capture, event output | main.m, Recorder.inc, Actions.h |
+| Profiles and macro scheduling | Profiles.inc, Macro.h, test_macro.m |
+| Local HTTP and configuration validation | Local.h, Web.inc, test_local.c |
+| Static Studio | docs/index.html, docs/app.js, docs/style.css |
+
+## Development loop
+
+1. Inspect the working tree and preserve unrelated work. Use a feature branch. Keep the app name and bundle identifier stable. Preserve existing stored button indices and action IDs.
+2. Add a regression test for changes to input, macros or request validation. Run `./Dev.command check` and `node --check docs/app.js`. See [development](guides/DEVELOPMENT.md) for signing choices. Only use `./Dev.command` when installing on the current Mac is intended.
+3. For UI changes test both capture paths, cancellation, the full assignment grid, existing drafts and the two-controller mode. For live tests use harmless actions, restore the previous mapping and disclose what hardware was actually tested.
+4. Keep Studio local until publication is requested. Verify release links, app version and both READMEs when packaging. Never publish a private signing key, local build directory, connection code or personal configuration.
+
+## Security invariants
+
+- Keep the listener on loopback. Validate Host, Origin, size, credential and typed configuration before changing state. Do not relax checks to test from localhost.
+- Keep recording explicit, focused and cancellable. A browser request must never directly synthesize input. Preserve local confirmation, per-step validation and cancellation on pause or disconnect.
+- Do not log input events, clipboard contents or session credentials. Use synthetic examples in tests and reports. Never suggest disabling Gatekeeper, SIP or privacy controls.
+- Do not introduce external scripts, trackers or unnecessary dependencies. Verify provenance and licenses before importing code or assets. Report vulnerabilities privately.
+
+## Next priorities
+
+Test Bluetooth reconnects, sleep/wake, accessibility persistence and hardware-specific mappings. Improve permission guidance, English UI coverage and release signing. Document observed limitations before expanding the supported-device list.
