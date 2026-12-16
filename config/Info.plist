@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
+<key>CFBundleDevelopmentRegion</key><string>en</string>
+<key>CFBundleIconFile</key><string>JoyGlide.icns</string>
 <key>CFBundleName</key><string>JoyGlide</string>
 <key>CFBundleExecutable</key><string>JoyGlide</string>
 <key>CFBundleIdentifier</key><string>local.joyglide.mac</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleVersion</key><string>10</string>
-<key>CFBundleShortVersionString</key><string>0.4.0</string>
+<key>CFBundleVersion</key><string>15</string>
+<key>CFBundleShortVersionString</key><string>0.4.5</string>
 <key>LSMinimumSystemVersion</key><string>13.0</string>
 <key>NSBluetoothAlwaysUsageDescription</key><string>Joy-Con 2 または Switch 2 Proコントローラー のスティックとボタン入力をBluetoothで受信します。</string>
 <key>CFBundleDisplayName</key><string>JoyGlide</string>

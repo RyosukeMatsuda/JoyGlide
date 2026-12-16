@@ -29,7 +29,6 @@ DerivedData/
 # Executables produced by Install.command or local test builds
 /JoyGlide
 /test
-/tests
 /test_local
 /localtest
 /a.out

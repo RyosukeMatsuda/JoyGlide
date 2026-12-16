@@ -7,22 +7,24 @@
 <p align="center">スティックでカーソルを動かし、Aでクリック。ZRを押しながら論文をスクロール。</p>
 
 <p align="center">
-  <a href="https://github.com/RyosukeMatsuda/JoyGlide/releases/download/v0.4.0/JoyGlide-v0.4.0-macOS-arm64.zip"><img src="assets/download-ja.svg" width="256" alt="Mac版をダウンロード"/></a>
+  <a href="https://github.com/RyosukeMatsuda/JoyGlide/releases/download/v0.4.5/JoyGlide-v0.4.5-macOS-arm64.zip"><img src="assets/download-ja.svg" width="256" alt="Mac版をダウンロード"/></a>
 </p>
 
-<p align="center">v0.4.0 プレリリース · Apple silicon · macOS 13+ · <a href="LICENSE">MIT</a><br/>
-  <a href="https://github.com/RyosukeMatsuda/JoyGlide/releases/tag/v0.4.0">リリース情報</a> · <a href="https://github.com/RyosukeMatsuda/JoyGlide/releases/download/v0.4.0/JoyGlide-v0.4.0-macOS-arm64.zip.sha256">SHA-256</a> · <a href="https://ryosukematsuda.github.io/JoyGlide/">JoyGlide Studio</a>
+<p align="center">v0.4.5 プレリリース · Apple silicon · macOS 13+ · <a href="LICENSE">MIT</a><br/>
+  <a href="https://github.com/RyosukeMatsuda/JoyGlide/releases/tag/v0.4.5">リリース情報</a> · <a href="https://github.com/RyosukeMatsuda/JoyGlide/releases/download/v0.4.5/JoyGlide-v0.4.5-macOS-arm64.zip.sha256">SHA-256</a> · <a href="https://ryosukematsuda.github.io/JoyGlide/?lang=ja">JoyGlide Studio</a>
 </p>
 
-> アプリと設定画面は日本語です。アドホック署名のため開発元の身元は検証できず、Appleの公証も受けていません。macOSが起動を制限する場合があります。
+**表示言語** · Mac版ではバージョンの横、Studioでは右上から日本語と英語を選べます。選択はそれぞれ保存されます。
 
-![JoyGlide Studioで左右のコントローラーと23項目の配置を一覧表示](assets/studio.png)
+> アドホック署名のため開発元の身元は検証できず、Appleの公証も受けていません。macOSが起動を制限する場合があります。
+
+![JoyGlide Studioで左右のコントローラーと23項目の配置を一覧表示](assets/studio-ja.png)
 
 ## 最初の接続
 
 1. 上のボタンからZIPを取得し、同じリリースのSHA-256と照合します。展開した **JoyGlide.app** をアプリケーションフォルダに移して開きます。起動が制限された場合は入手元を確認し、許可する場合も対象アプリだけに限定してください。[ソースからのビルド](guides/DEVELOPMENT.md)も選べます。
 2. 「システム設定 → プライバシーとセキュリティ」で、入力を受けるための **Bluetooth** と、クリックやキー操作を送るための **アクセシビリティ** を許可します。
-3. 左上で「Joy-Con 2 / 右」を選び、右のSYNCをランプが流れるまで長押しします。ほかの機器は同期させず、中央位置の確認中はスティックを離します。長いページでZRを押しながら上下に倒してみてください。
+3. 左上で「Joy-Con 2 (R)」を選び、右のSYNCをランプが流れるまで長押しします。ほかの機器は同期させず、中央位置の確認中はスティックを離します。長いページでZRを押しながら上下に倒してみてください。
 4. メニューバーの **JG → 一時停止** で出力を止められます。ウィンドウを閉じても動作は続きます。Dockから再表示、⌘Qで終了できます。
 
 ## コントローラーと初期設定
@@ -32,24 +34,26 @@
 | Joy-Con 2 右・左 | アプリから直接接続。右はAでクリック、ZRでスクロールに切り替え。左はLとZL。 |
 | Joy-Con 2 左右・Switch 2 Pro | 右スティックで移動、左でスクロール。左右は別々に同期。 |
 | 初代Switch Pro・汎用パッド | macOSのBluetooth設定で接続。汎用モードは認識した拡張ゲームパッドの先頭1台を使用。 |
-| 初代Joy-Con 右 | [旧式の入力登録](Legacy.md)のみ。自由な割り当ては非対応。 |
+| 初代Joy-Con 右 | [接続ガイド](guides/Legacy.md)。固定配置。Bluetooth HIDを直接受信。 |
 
-全機種の実機検証は完了していません。macOSや機種によって使えないボタンがあります。[機種別の接続手順](Controls.md)
+全機種の実機検証は完了していません。macOSや機種によって使えないボタンがあります。[機種別の接続手順](guides/Controls.md)
 
-![Mac版の接続状態、スティック設定、ボタン割り当て](assets/mac.png)
+![Mac版の接続状態、スティック設定、ボタン割り当て](assets/mac-ja.png)
 
 ## ボタンに操作を割り当てる
+
+Studioでは図のボタンをクリックして割り当てを変更できます。スティックを選ぶと、傾けたときと押し込んだときの動作を設定できます。カーソル速度とスクロール速度はそれぞれ2〜92で調整できます。[任天堂の各部の名前](https://support.nintendo.com/jp/switch2/prepare/partsname/index.html)もご覧ください。
 
 - 通常押し、長押し（0.45秒）、二度押し（離してから0.26秒以内）、同時押しを選べます。同時押しの修飾側を単独で使わない場合は、通常押しを「なし」にします。
 - 「キーを記録…」でショートカットを押し、Returnで確定、Escで取消。Macが先に反応する組み合わせは、修飾キーを画面で選んでから最後のキーを入力します。
 - Mac版の「共通の配置」からアプリを追加すると、前面のアプリに合わせて配置が切り替わります。速度とスクロール方向は共通です。
 - Webの「マクロを作成…」では最大16操作を登録できます。待ち時間は操作ごとに0〜5000ミリ秒です。実行前に操作先を確認してください。一時停止、コントローラーの切断、配置の変更で中断します。
 
-<img src="assets/shortcut.png" alt="⇧・⌘・Kを押したときの入力プレビュー" width="420"/>
+<img src="assets/shortcut-ja.png" alt="⇧・⌘・Kを押したときの入力プレビュー" width="420"/>
 
 ## ブラウザで設定する
 
-同じMacで「Web 設定を開く」を押し、[JoyGlide Studio](https://ryosukematsuda.github.io/JoyGlide/) の「Macと接続」に60秒以内にコードを貼り付けます。ローカルネットワークへのアクセスを求められたらURLを確認してください。
+同じMacで「Web 設定を開く」を押し、[JoyGlide Studio](https://ryosukematsuda.github.io/JoyGlide/?lang=ja) の「Macと接続」に60秒以内にコードを貼り付けます。ローカルネットワークへのアクセスを求められたらURLを確認してください。
 
 「Macから読み込む」で現在の配置を取得し、変更後に「Macに反映」を押します。Macに表示される対象と上書き内容を確認してください。接続できない場合は「設定をコピー」→「コピーを取込」で自分が作った設定を取り込めます。
 

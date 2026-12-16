@@ -10,19 +10,21 @@ JoyGlide maps one-handed controller input to macOS mouse and keyboard actions. P
 
 | Area | Files |
 | --- | --- |
-| Bluetooth and report decoding | Link.h, Report.h |
-| Stick motion and gesture timing | Motion.h, Controls.h, test.c |
-| UI, capture, event output | main.m, Recorder.inc, Actions.h |
-| Profiles and macro scheduling | Profiles.inc, Macro.h, test_macro.m |
-| Local HTTP and configuration validation | Local.h, Web.inc, test_local.c |
-| Static Studio | docs/index.html, docs/app.js, docs/style.css |
+| Bluetooth and report decoding | `src/controllers/` (Switch 2 BLE and original right Joy-Con HID) |
+| Motion, gestures, macros and event output | `src/input/` |
+| App lifecycle and UI | `src/main.m`, `src/ui/` |
+| Local HTTP and configuration validation | `src/web/` |
+| Tests | `tests/` |
+| Configuration, icon, backup utilities | `config/`, `resources/`, `scripts/` |
+| Guides and README assets | `guides/`, `assets/` |
+| Static Studio | docs/index.html, docs/app.js, docs/i18n.js, docs/style.css |
 
 ## Development loop
 
-1. Inspect the working tree and preserve unrelated work. Use a feature branch. Keep the app name and bundle identifier stable. Preserve existing stored button indices and action IDs.
+1. Inspect the working tree and preserve unrelated work. Work on main unless a separate branch is requested. Keep the app name and bundle identifier stable. Preserve existing stored button indices and action IDs.
 2. Add a regression test for changes to input, macros or request validation. Run `./Dev.command check` and `node --check docs/app.js`. See [development](guides/DEVELOPMENT.md) for signing choices. Only use `./Dev.command` when installing on the current Mac is intended.
 3. For UI changes test both capture paths, cancellation, the full assignment grid, existing drafts and the two-controller mode. For live tests use harmless actions, restore the previous mapping and disclose what hardware was actually tested.
-4. Keep Studio local until publication is requested. Verify release links, app version and both READMEs when packaging. Never publish a private signing key, local build directory, connection code or personal configuration.
+4. Pushing docs/ to main automatically publishes Studio. Confirm publication is intended before pushing. Verify release links, app version and both READMEs when packaging. Never publish a private signing key, local build directory, connection code or personal configuration.
 
 ## Security invariants
 

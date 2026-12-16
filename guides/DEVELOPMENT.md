@@ -22,9 +22,11 @@ Keep one signing identity for development if possible. Store its 40-character SH
 Download the ZIP and its matching digest into the same directory, then run the following command. Confirm that the output ends in `OK`. Do not use a mismatched archive.
 
 ```sh
-shasum -a 256 -c JoyGlide-v0.4.0-macOS-arm64.zip.sha256
+shasum -a 256 -c JoyGlide-v0.4.5-macOS-arm64.zip.sha256
 ```
 
 ZIPとチェックサムを同じフォルダに置き、そのフォルダで上記を実行します。不一致の場合は開かないでください。
 
-Studio is served from the root of the gh-pages branch. Publish only the contents of `docs/`. A fork needs its own reviewed origin and path in Local.h and Web.inc before pairing. Never put secrets in public site files.
+GitHub Pages serves Studio directly from `main` → `/docs`. Changes under `docs/` go live when pushed to main. A fork needs its own reviewed origin and path in Local.h and Web.inc before pairing. Never put secrets in public site files.
+
+GitHub Pagesは `main` の `/docs` を配信します。変更をプッシュする前に、公開内容と日英両方の表示を確認してください。

@@ -14,7 +14,7 @@
  return @{@"mode":@(mode),@"targets":targets,@"scope":target,@"gestures":layers,@"modifier":shared[@"modifier"]?:@(mode==1?8:0),@"buttons":values,@"sticks":@[@(mode==0?JG_DISABLED:[shared[@"leftStick"]?:@(mode>=2?JG_SCROLL:JG_CURSOR) intValue]),@(mode==1?JG_DISABLED:[shared[@"rightStick"]?:@(JG_CURSOR) intValue])],@"speed":@(speed.integerValue),@"wheel":@(wheel.integerValue),@"reverse":@(reverse.state==NSControlStateValueOn)};
 }
 -(BOOL)loadConfig:(NSDictionary*)c{
- if(![c isKindOfClass:NSDictionary.class]||(!validNum(c[@"mode"],0,4)&&!validNum(c[@"mode"],6,6))||!validNum(c[@"speed"],2,46)||!validNum(c[@"wheel"],2,46)||!validNum(c[@"reverse"],0,1))return NO;
+ if(![c isKindOfClass:NSDictionary.class]||(!validNum(c[@"mode"],0,4)&&!validNum(c[@"mode"],6,6))||!validNum(c[@"speed"],JG_SPEED_MIN,JG_SPEED_MAX)||!validNum(c[@"wheel"],JG_SPEED_MIN,JG_SPEED_MAX)||!validNum(c[@"reverse"],0,1))return NO;
  NSArray *bs=c[@"buttons"],*ss=c[@"sticks"];
  if(![bs isKindOfClass:NSArray.class]||bs.count!=26||![ss isKindOfClass:NSArray.class]||ss.count!=2||!validNum(ss[0],0,2)||!validNum(ss[1],0,2))return NO;
  int m=[c[@"mode"] intValue];
@@ -48,11 +48,11 @@
  double reviewStart=nowJG();
  reviewing=YES;[self disarm];
  NSAlert *prompt=[NSAlert new];
- prompt.messageText=@"JoyGlide の設定を上書きしますか？";
+ prompt.messageText=JGText(@"JoyGlide の設定を上書きしますか？",@"Overwrite JoyGlide settings?");
  NSUInteger macros=0;
  for(id binding in dict.allValues)if([binding isKindOfClass:NSDictionary.class])macros++;
- prompt.informativeText=[NSString stringWithFormat:@"%@  /  %@\nマクロ %lu 件。速度と反転は全配置で変わります。自分で作成した設定だけを適用してください。", [modeMenu itemAtIndex:m].title,target.length?target:@"共通の配置",(unsigned long)macros];
- [prompt addButtonWithTitle:@"キャンセル"];[prompt addButtonWithTitle:@"適用"];
+ prompt.informativeText=[NSString stringWithFormat:JGText(@"%@  /  %@\nマクロ %lu 件。速度と反転は全配置で変わります。自分で作成した設定だけを適用してください。",@"%@  /  %@\nMacros: %lu. Speed and direction change for all layouts. Only apply settings you created yourself."), [modeMenu itemAtIndex:m].title,target.length?target:JGText(@"共通の配置",@"Default layout"),(unsigned long)macros];
+ [prompt addButtonWithTitle:JGText(@"キャンセル",@"Cancel")];[prompt addButtonWithTitle:JGText(@"適用",@"Apply")];
  [NSApp activateIgnoringOtherApps:YES];
  NSModalResponse response=[prompt runModal];reviewing=NO;
  if(nowJG()-reviewStart>110)return NO;
@@ -68,7 +68,14 @@
 -(NSDictionary*)webRequest:(NSDictionary*)q{
  if(![q isKindOfClass:NSDictionary.class])return nil;
  id op=q[@"op"];
- if([op isEqual:@"live"])return @{@"mode":@(mode),@"keys":@(webKeys),@"connected":@(webOnline),@"trusted":@(trusted),@"info":live.stringValue,@"paused":@([pause.title isEqual:@"再開"])};
+ if([op isEqual:@"live"]){
+    NSMutableArray *power=[NSMutableArray array];
+    for(int i=0;i<2;i++){
+        NSString *level=links[i].batteryText;
+        if(level.length)[power addObject:[NSString stringWithFormat:@"%@ %@",i?JGText(@"右",@"Right"):JGText(@"左",@"Left"),level]];
+    }
+    return @{@"battery":[power componentsJoinedByString:@"  /  "],@"mode":@(mode),@"keys":@(webKeys),@"connected":@(webOnline),@"trusted":@(trusted),@"info":live.stringValue,@"paused":@([pause.title isEqual:JGText(@"再開",@"Resume")])};
+ }
  if([op isEqual:@"apply"]||[op isEqual:@"apply2"]){
    if(![self loadConfig:q[@"config"]])return nil;
  }else if(![op isEqual:@"read"])return nil;
@@ -117,8 +124,8 @@
    dispatch_after(dispatch_time(DISPATCH_TIME_NOW,60*NSEC_PER_SEC),dispatch_get_main_queue(),^{
        if(pb.changeCount==revision)[pb clearContents];
    });
-   recordText.stringValue=@"接続コードをコピーしました。サイトの接続欄に貼り付けてください。";
- }else recordText.stringValue=@"ポート使用中です。Webの設定コピーから取り込んでください。";
+   recordText.stringValue=JGText(@"接続コードをコピーしました。サイトの接続欄に貼り付けてください。",@"Code copied. Paste it into the connection dialog in Studio.");
+ }else recordText.stringValue=JGText(@"ポート使用中です。Webの設定コピーから取り込んでください。",@"Port in use. Copy settings from Studio and import them here.");
  [NSWorkspace.sharedWorkspace openURL:u];
 }
 -(void)importWeb:(id)sender{
@@ -126,8 +133,8 @@
  if(str.length>0&&[str lengthOfBytesUsingEncoding:NSUTF8StringEncoding]<=JG_BODY_LIMIT){
     id obj=[NSJSONSerialization JSONObjectWithData:[str dataUsingEncoding:NSUTF8StringEncoding] options:0 error:NULL];
     if([obj isKindOfClass:NSDictionary.class]&&([obj[@"op"] isEqual:@"apply"]||[obj[@"op"] isEqual:@"apply2"])&&[self loadConfig:obj[@"config"]]){
-       recordText.stringValue=@"コピーされた設定を適用しました。";return;
+       recordText.stringValue=JGText(@"コピーされた設定を適用しました。",@"Copied settings applied.");return;
     }
  }
- recordText.stringValue=@"サイトの「設定をコピー」を押してから取り込んでください。";
+ recordText.stringValue=JGText(@"サイトの「設定をコピー」を押してから取り込んでください。",@"Choose Copy settings in Studio before importing.");
 }

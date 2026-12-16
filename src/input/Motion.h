@@ -1,4 +1,5 @@
 #include <math.h>
+enum { JG_SPEED_MIN=2, JG_SPEED_MAX=92 };
 typedef struct {double x,y; int mode;} Motion;
 typedef struct {int dx,dy,scroll;} Output;
 static Output step(Motion *m,double x,double y,int ux,int uy,int zr,double speed,double wheel){

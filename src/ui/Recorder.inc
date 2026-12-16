@@ -7,7 +7,7 @@
  keyPreview.orientation=NSUserInterfaceLayoutOrientationHorizontal;
  keyPreview.distribution=NSStackViewDistributionGravityAreas;
  [recorder.contentView addSubview:keyPreview];
- NSTextField *help=[NSTextField labelWithString:@"Macが先に反応するときは、下の修飾キーを選んで入力できます。"];
+ NSTextField *help=[NSTextField labelWithString:JGText(@"Macが先に反応するときは、下の修飾キーを選んで入力できます。",@"If macOS intercepts the shortcut, select modifiers below.")];
  help.font=[NSFont systemFontOfSize:12];help.textColor=NSColor.secondaryLabelColor;
  help.frame=NSMakeRect(22,99,400,20);[recorder.contentView addSubview:help];
  NSInteger flags[]={NSEventModifierFlagCommand,NSEventModifierFlagControl,NSEventModifierFlagOption,NSEventModifierFlagShift};
@@ -16,7 +16,7 @@
     keyMods[j].tag=flags[j];keyMods[j].frame=NSMakeRect(22+j*78,69,78,22);
     [recorder.contentView addSubview:keyMods[j]];
  }
- NSArray *titles=@[@"Space",@"キャンセル",@"登録"];
+ NSArray *titles=@[@"Space",JGText(@"キャンセル",@"Cancel"),JGText(@"登録",@"Save")];
  SEL actions[]={@selector(recordSpace:),@selector(cancelKey:),@selector(saveKey:)};
  for(int j=0;j<3;j++){
     NSButton *b=[NSButton buttonWithTitle:titles[j] target:self action:actions[j]];
@@ -36,7 +36,7 @@
  pendingKey=key?@[@(code),@(flags),[caps componentsJoinedByString:@""]]:nil;
  saveKeyButton.enabled=pendingKey!=nil;
  for(NSView *v in keyPreview.views.copy)[keyPreview removeView:v];
- if(!caps.count)[caps addObject:@"キーを押してください"];
+ if(!caps.count)[caps addObject:JGText(@"キーを押してください",@"Press keys")];
  for(NSString *label in caps){
     NSTextField *cap=[NSTextField labelWithString:[NSString stringWithFormat:@"  %@  ",label]];
     cap.font=[NSFont systemFontOfSize:label.length>8?15:23 weight:NSFontWeightMedium];

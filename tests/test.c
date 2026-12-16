@@ -2,7 +2,30 @@
 #include <assert.h>
 #include <stdio.h>
 #include "Report.h"
+#include "PlayerLight.h"
+#include "Battery.h"
+#include <string.h>
 static void verifyReports(void){
+ JGBattery battery={0};
+ uint8_t power[63]={[31]=0xcf,[32]=0x0c,[33]=0x34};
+ assert(estimateJoyBattery(0)==-1&&estimateJoyBattery(65535)==-1);
+ assert(estimateJoyBattery(3685)==100&&estimateJoyBattery(2800)==5);
+ updateJoyBattery(&battery,power,62);assert(!battery.samples);
+ for(int i=0;i<31;i++)updateJoyBattery(&battery,power,63);
+ assert(!battery.percent);
+ updateJoyBattery(&battery,power,63);
+ assert(battery.percent==50&&battery.charging);
+ power[33]=0;
+ for(int i=0;i<32;i++)updateJoyBattery(&battery,power,63);
+ assert(!battery.charging&&battery.percent==50);
+ power[32]=0;updateJoyBattery(&battery,power,63);assert(!battery.percent);
+ const uint8_t steady[]={9,145,1,7,0,8,0,0,1,0,0,0,0,0,0,0};
+ assert(sizeof playerOneLight==sizeof steady&&!memcmp(playerOneLight,steady,sizeof steady));
+ for(int count=0;count<100;count++){
+    assert(needsPlayerLight(RIGHT2,count)==(count==6));
+    assert(needsPlayerLight(LEFT2,count)==(count==6));
+    assert(!needsPlayerLight(PRO2,count));
+ }
  uint8_t ad[]={0x53,5,1,0,3,0x7e,5,0x66,0x20};
  assert(modelAd(ad,sizeof ad)==RIGHT2);
  for(int i=0;i<9;i++)assert(!modelAd(ad,i));
@@ -16,7 +39,12 @@ static void verifyReports(void){
    assert(parseFrame(data,63,&f));
    assert(f.x==x&&f.y==y&&!!(f.keys&8)==((x>>3)&1)&&!!(f.keys&128)==((x>>7)&1));
  }
- puts("BLE report tests passed");
+ uint8_t right[49]={0x30,0,0,0x88,0,0,0,0,0,0x6f,0xd8,0x77};
+ assert(parseOriginalRight(right,sizeof right,&f));
+ assert(f.x==2159 && f.y==1917 && f.keys==0x88);
+ assert(!parseOriginalRight(right,48,&f));
+ right[0]=0x3f;assert(!parseOriginalRight(right,49,&f));
+ puts("BLE and original Joy-Con report tests passed");
 }
 static void verifyControls(void){
  assert(!(activeMask(0)&activeMask(1)));
@@ -60,6 +88,12 @@ int main(void){
  assert(gestureJG(&g,4,1,0,1,1,0)==JG_NONE);
  assert(gestureJG(&g,4.1,0,1,1,1,0)==JG_NONE);
  assert(gestureJG(&g,4.4,0,0,1,1,0)==JG_TAP);
+ assert(JG_SPEED_MIN==2&&JG_SPEED_MAX==92);
+ for(int rate=46;rate<=JG_SPEED_MAX;rate+=46){
+    Motion m={0};
+    assert(step(&m,1,0,0,1,0,rate,rate).dx==rate);
+    assert(step(&m,0,1,0,1,1,rate,rate).scroll==rate);
+ }
  verifyControls();
  verifyReports();
  for(int i=0;i<4;i++){

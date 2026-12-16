@@ -17,3 +17,10 @@ static int parseFrame(const uint8_t *p,size_t n,JGFrame *out){
                 p[4]|(p[5]<<8)|(p[6]<<16)|((p[7]&3)<<24)};
  return 1;
 }
+
+// Original Joy-Con (R), Bluetooth standard full report (includes report ID).
+static int parseOriginalRight(const uint8_t *p,size_t n,JGFrame *out){
+ if(n!=49||p[0]!=0x30)return 0;
+ *out=(JGFrame){.x=p[9]|((p[10]&15)<<8),.y=(p[10]>>4)|(p[11]<<4),.keys=p[3]};
+ return 1;
+}

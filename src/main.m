@@ -4,7 +4,9 @@
 #import <ApplicationServices/ApplicationServices.h>
 
 #import "Controls.h"
+#import "Language.h"
 #import "Link.h"
+#import "OriginalRight.h"
 static void post(CGEventRef e){
  if(e){CGEventPost(kCGHIDEventTap,e);CFRelease(e);}
 }
@@ -30,13 +32,14 @@ static void sendOutput(Output o,BOOL click){
 @interface App:NSObject<NSApplicationDelegate>{
  BOOL webAvailable,webOnline,reviewing; double webDeadline; NSString *webSecret; uint32_t webKeys;
  NSWindow *win;NSStatusItem *item;NSTextField *device,*hint,*access,*detail,*live,*recordText;
- NSSlider *speed,*wheel; NSButton *pause,*reverse,*retry,*defaultsButton;
+ NSTextField *speedValue,*wheelValue; NSSlider *speed,*wheel; NSButton *pause,*reverse,*retry,*defaultsButton;
+ JGOriginalRight *original; NSView *originalGuide;
  GCController *pad; NSString *stick,*trigger,*action;
  int stage,ux,uy,ticks; BOOL ready,held,trusted; Motion motion;
  NSUserDefaults *prefs;
  JGLink *links[2]; Motion states[2]; JGAxis center[2];
  NSPopUpButton *modeMenu,*roles[2],*rows[26];
- NSTextField *labels[26]; NSArray *names,*options;
+ NSTextField *labels[26]; NSArray *names,*displayNames,*options;
  NSButton *keyMods[4],*saveKeyButton;
  NSPanel *recorder; NSStackView *keyPreview; NSTextField *keyTitle;
  NSArray *pendingKey; NSUInteger heldFlags;
@@ -61,10 +64,15 @@ static void sendOutput(Output o,BOOL click){
  [win.contentView addSubview:b];return b;
 }
 -(NSSlider*)slider:(NSString*)key y:(int)y{
- NSSlider *s=[NSSlider sliderWithValue:[prefs doubleForKey:key] minValue:2 maxValue:46 target:self action:@selector(save:)];
- s.frame=NSMakeRect(139,y,174,26);[win.contentView addSubview:s];return s;
+ NSSlider *s=[NSSlider sliderWithValue:[prefs doubleForKey:key] minValue:JG_SPEED_MIN maxValue:JG_SPEED_MAX target:self action:@selector(save:)];
+ s.frame=NSMakeRect(139,y,148,26);[win.contentView addSubview:s];return s;
+}
+-(void)refreshSpeeds{
+ speedValue.stringValue=[NSString stringWithFormat:@"%.0f",speed.doubleValue];
+ wheelValue.stringValue=[NSString stringWithFormat:@"%.0f",wheel.doubleValue];
 }
 -(void)save:(id)sender{
+ [self refreshSpeeds];
  [prefs setDouble:speed.doubleValue forKey:@"speed"];[prefs setDouble:wheel.doubleValue forKey:@"wheel"];
  [prefs setBool:reverse.state==NSControlStateValueOn forKey:@"reverse"];
 }
@@ -85,10 +93,10 @@ static void sendOutput(Output o,BOOL click){
 -(void)persist{[prefs setObject:profile forKey:[self storage]];}
 -(void)disarm{
  playback.steps=nil;
- memset(presses,0,sizeof presses);ready=NO;previous=0;motion=(Motion){0};states[0]=states[1]=(Motion){0};item.button.title=[pause.title isEqual:@"再開"]?@"JG Ⅱ":@"JG";
+ memset(presses,0,sizeof presses);ready=NO;previous=0;motion=(Motion){0};states[0]=states[1]=(Motion){0};item.button.title=[pause.title isEqual:JGText(@"再開",@"Resume")]?@"JG Ⅱ":@"JG";
 }
 -(void)toggle:(id)sender{
- pause.title=[pause.title isEqual:@"一時停止"]?@"再開":@"一時停止";pauseMenu.title=pause.title;[NSApp.mainMenu.itemArray.firstObject.submenu itemAtIndex:1].title=pause.title;[self disarm];
+ pause.title=[pause.title isEqual:JGText(@"一時停止",@"Pause")]?JGText(@"再開",@"Resume"):JGText(@"一時停止",@"Pause");pauseMenu.title=pause.title;[NSApp.mainMenu.itemArray.firstObject.submenu itemAtIndex:1].title=pause.title;[self disarm];
 }
 -(void)reset:(id)sender{
  stage=0;held=NO;[self disarm];if(sender)[prefs removeObjectForKey:@"mapping"];
@@ -109,7 +117,7 @@ static void sendOutput(Output o,BOOL click){
  modifier.hidden=l!=JG_CHORD||mode==5;layer.hidden=mode==5;
  [modifier removeAllItems];
  for(int j=0;j<26;j++)if(activeMask(mode)&(1u<<j)){
-    [modifier addItemWithTitle:[names[j] stringByAppendingString:@" ＋"]];modifier.lastItem.tag=j;
+    [modifier addItemWithTitle:[displayNames[j] stringByAppendingString:@" ＋"]];modifier.lastItem.tag=j;
  }
  if(profile[@"modifier"])[modifier selectItemWithTag:[profile[@"modifier"] integerValue]];
 
@@ -138,7 +146,7 @@ static void sendOutput(Output o,BOOL click){
    [p removeAllItems];[p addItemsWithTitles:options];
    p.autoenablesItems=NO;[p itemAtIndex:JG_SHIFT_SCROLL].enabled=!l;
    if([value isKindOfClass:NSDictionary.class]){
-     [p addItemWithTitle:[NSString stringWithFormat:@"マクロ · %lu 操作",(unsigned long)[value[@"macro"] count]]];
+     [p addItemWithTitle:[NSString stringWithFormat:JGText(@"マクロ · %lu 操作",@"Macro · %lu steps"),(unsigned long)[value[@"macro"] count]]];
      [p selectItemAtIndex:JG_CUSTOM+1];
    }else if(op==JG_CUSTOM){[p addItemWithTitle:[@"⌨ " stringByAppendingString:value[2]]];[p selectItemAtIndex:JG_CUSTOM+1];}
    else [p selectItemAtIndex:op];
@@ -151,17 +159,17 @@ static void sendOutput(Output o,BOOL click){
     if(!roles[i].enabled)role[i]=JG_DISABLED;
  }
  defaultsButton.hidden=mode==5;
- recordText.stringValue=mode==5?@"初代の右 Joy-Con は従来の入力登録を使用します。":@"変更は自動保存されます。キーを指定するには「キーを記録…」を選択。";
- if(l&&mode!=5)recordText.stringValue=(@[@"",@"0.45 秒で実行。短く押すと通常の操作。",@"0.26 秒以内にもう一度押すと実行。",@"左上で選んだボタンを押しながら入力。修飾側の通常操作も有効。"])[l];
+ recordText.stringValue=mode==5?JGText(@"初代右は固定配置です。設定ウィンドウを閉じても操作できます。",@"Fixed layout. Closing this window keeps JoyGlide running."):JGText(@"変更は自動保存されます。キーを指定するには「キーを記録…」を選択。",@"Changes save automatically. Choose Record keys… to set a shortcut.");
+ if(l&&mode!=5)recordText.stringValue=(@[@"",JGText(@"0.45 秒で実行。短く押すと通常の操作。",@"Hold for 0.45 s. A shorter press triggers the tap action."),JGText(@"0.26 秒以内にもう一度押すと実行。",@"Press again within 0.26 s."),JGText(@"左上で選んだボタンを押しながら入力。修飾側の通常操作も有効。",@"Hold the selected button first. Its tap action is also active.")])[l];
  [self disarm];
 }
 -(void)changeRole:(NSPopUpButton*)p{
  profile[p.tag?@"rightStick":@"leftStick"]=@(p.indexOfSelectedItem);[self persist];[self render];
 }
 -(void)restore:(id)sender{
- NSAlert *a=[NSAlert new];a.messageText=@"この機種のボタンとスティック設定を戻しますか？";
- a.informativeText=@"長押し・二度押し・同時押しの設定も消去されます。";
- [a addButtonWithTitle:@"キャンセル"];[a addButtonWithTitle:@"初期化"];
+ NSAlert *a=[NSAlert new];a.messageText=JGText(@"この機種のボタンとスティック設定を戻しますか？",@"Reset buttons and sticks for this controller?");
+ a.informativeText=JGText(@"長押し・二度押し・同時押しの設定も消去されます。",@"This also clears holds, double presses and chords.");
+ [a addButtonWithTitle:JGText(@"キャンセル",@"Cancel")];[a addButtonWithTitle:JGText(@"初期化",@"Reset")];
  if(a.runModal!=NSAlertSecondButtonReturn)return;
  recording=-1;profile=[NSMutableDictionary dictionary];[self persist];[self render];
 }
@@ -170,7 +178,7 @@ static void sendOutput(Output o,BOOL click){
  if(op==JG_CUSTOM){
     recording=i;[self disarm];
     for(int j=0;j<4;j++)keyMods[j].state=NSControlStateValueOff;
-    keyTitle.stringValue=[NSString stringWithFormat:@"%@ ・ %@ のショートカット",names[i],layer.titleOfSelectedItem];
+    keyTitle.stringValue=[NSString stringWithFormat:JGText(@"%@ ・ %@ のショートカット",@"%@ · %@ shortcut"),displayNames[i],layer.titleOfSelectedItem];
     heldFlags=0;[self changeMods:nil];
     [win beginSheet:recorder completionHandler:nil];return;
  }
@@ -184,8 +192,11 @@ static void sendOutput(Output o,BOOL click){
  scope=nil;recording=-1;mode=(int)modeMenu.indexOfSelectedItem;pad=nil;[self reset:nil];
  [prefs setInteger:mode forKey:@"model.v3"];
  profile=[[prefs dictionaryForKey:[self storage]] mutableCopy]?:[NSMutableDictionary dictionary];
- [self render];device.stringValue=@"";detail.stringValue=@"";live.stringValue=@"";hint.stringValue=@"接続待ち";
- retry.title=mode==5?@"入力を再登録":@"再検索";
+ [self render];device.stringValue=@"";detail.stringValue=@"";live.stringValue=@"";hint.stringValue=JGText(@"接続待ち",@"Waiting for connection");
+ original=nil;
+ originalGuide.hidden=mode!=5;
+ if(mode==5)original=[JGOriginalRight new];
+ retry.title=JGText(@"再検索",@"Rescan");
  if(mode>=4)return;
  for(int i=0;i<2;i++){
     if(mode==i||(mode==3&&i==1))continue;
@@ -193,7 +204,7 @@ static void sendOutput(Output o,BOOL click){
  }
 }
 -(void)retryInput:(id)sender{
- if(mode==5)[self reset:sender];else [self choose:nil];
+ if(mode==5&&pad&&sender==retry)[self reset:sender];else [self choose:nil];
 }
 #include "Web.inc"
 -(void)applicationDidFinishLaunching:(NSNotification*)note{
@@ -203,64 +214,101 @@ static void sendOutput(Output o,BOOL click){
  GCController.shouldMonitorBackgroundEvents=YES;
  win=[[NSWindow alloc] initWithContentRect:NSMakeRect(0,0,794,580) styleMask:NSWindowStyleMaskTitled|NSWindowStyleMaskClosable|NSWindowStyleMaskMiniaturizable backing:NSBackingStoreBuffered defer:NO];
  win.title=@"JoyGlide";win.releasedWhenClosed=NO;[win center];[win setFrameAutosaveName:@"JoyGlide"];
+ NSString *language=[prefs stringForKey:@"language"]?:NSLocale.preferredLanguages.firstObject;
+ jgEnglish=![language hasPrefix:@"ja"];
+ [self buildUI];
+ [NSWorkspace.sharedWorkspace.notificationCenter addObserver:self selector:@selector(followApp:) name:NSWorkspaceDidActivateApplicationNotification object:nil];
+ [self choose:nil];[self startWeb];[self show:nil];
+ [NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskKeyDown|NSEventMaskFlagsChanged handler:^NSEvent*(NSEvent *e){return [self capture:e];}];
+ NSTimer *timer=[NSTimer timerWithTimeInterval:1./60 target:self selector:@selector(tick:) userInfo:nil repeats:YES];
+ [NSRunLoop.mainRunLoop addTimer:timer forMode:NSRunLoopCommonModes];
+}
+-(void)changeLanguage:(NSPopUpButton*)sender{
+ BOOL paused=[pause.title isEqual:JGText(@"再開",@"Resume")];
+ NSInteger currentLayer=layer.indexOfSelectedItem;
+ jgEnglish=sender.indexOfSelectedItem==1;
+ [prefs setObject:jgEnglish?@"en":@"ja" forKey:@"language"];
+ win.contentView=[[NSView alloc] initWithFrame:win.contentView.bounds];
+ [self buildUI];
+ originalGuide.hidden=mode!=5;
+ [layer selectItemAtIndex:currentLayer];
+ [self render];
+ if(paused)[self toggle:nil];
+}
+-(void)buildUI{
+ NSPopUpButton *languageMenu=[self menu:@[@"日本語",@"English"] x:210 y:531 w:110 sel:@selector(changeLanguage:)];
+ [languageMenu selectItemAtIndex:jgEnglish?1:0];
  [self text:[@"v" stringByAppendingString:NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"]] x:135 y:535 w:100 size:12].textColor=NSColor.secondaryLabelColor;
  NSBox *divider=[NSBox new];divider.boxType=NSBoxSeparator;divider.frame=NSMakeRect(332,20,1,540);[win.contentView addSubview:divider];
- [self text:@"JoyGlide" x:22 y:535 w:300 size:20];
- modeMenu=[self menu:@[@"Joy-Con 2   /   右",@"Joy-Con 2   /   左",@"Joy-Con 2   /   左右",@"Switch 2 Pro コントローラー",@"Switch Pro コントローラー（初代）",@"Joy-Con（初代・右）",@"汎用パッド（Xbox・PS など）"] x:18 y:493 w:302 sel:@selector(choose:)];
+ [self text:@"JoyGlide" x:22 y:535 w:110 size:20];
+ modeMenu=[self menu:@[@"Joy-Con 2 (R)",@"Joy-Con 2 (L)",@"Joy-Con 2 (L) + (R)",JGText(@"Nintendo Switch 2 Proコントローラー",@"Nintendo Switch 2 Pro Controller"),JGText(@"Nintendo Switch Proコントローラー",@"Nintendo Switch Pro Controller"),@"Joy-Con (R)",JGText(@"汎用パッド（Xbox・PS など）",@"Gamepad (Xbox, PS, etc.)")] x:18 y:493 w:302 sel:@selector(choose:)];
  [modeMenu selectItemAtIndex:[prefs integerForKey:@"model.v3"]];
  device=[self text:@"" x:22 y:462 w:303 size:12];
  detail=[self text:@"" x:22 y:440 w:303 size:12];
  hint=[self text:@"" x:22 y:407 w:307 size:13];hint.textColor=NSColor.controlAccentColor;
  for(int i=0;i<2;i++){
-   [self text:i?@"右スティック":@"左スティック" x:22 y:365-i*34 w:114 size:13];
-   roles[i]=[self menu:@[@"カーソル移動",@"縦スクロール",@"無効"] x:139 y:365-i*34 w:181 sel:@selector(changeRole:)];
+   [self text:i?JGText(@"Rスティック",@"R Stick"):JGText(@"Lスティック",@"L Stick") x:22 y:365-i*34 w:114 size:13];
+   roles[i]=[self menu:@[JGText(@"カーソル移動",@"Move pointer"),JGText(@"縦スクロール",@"Scroll vertically"),JGText(@"無効",@"Off")] x:139 y:365-i*34 w:181 sel:@selector(changeRole:)];
    roles[i].tag=i;
  }
- [self text:@"カーソル速度" x:22 y:276 w:112 size:13];speed=[self slider:@"speed" y:276];
- [self text:@"スクロール速度" x:22 y:238 w:112 size:13];wheel=[self slider:@"wheel" y:238];
- reverse=[NSButton checkboxWithTitle:@"スクロール方向を反転" target:self action:@selector(save:)];
+ [self text:JGText(@"カーソル速度",@"Pointer speed") x:22 y:276 w:112 size:13];speed=[self slider:@"speed" y:276];
+ [self text:JGText(@"スクロール速度",@"Scroll speed") x:22 y:238 w:112 size:13];wheel=[self slider:@"wheel" y:238];
+ speedValue=[self text:@"" x:290 y:276 w:29 size:13];
+ wheelValue=[self text:@"" x:290 y:238 w:29 size:13];
+ [self refreshSpeeds];
+ reverse=[NSButton checkboxWithTitle:JGText(@"スクロール方向を反転",@"Reverse scrolling") target:self action:@selector(save:)];
  reverse.frame=NSMakeRect(22,198,288,26);reverse.state=[prefs boolForKey:@"reverse"];[win.contentView addSubview:reverse];
  access=[self text:@"" x:22 y:147 w:303 size:13];
- [self button:@"権限設定を開く" x:16 y:108 width:153 sel:@selector(grant:)];
- retry=[self button:@"再検索" x:173 y:108 width:148 sel:@selector(retryInput:)];
- pause=[self button:@"一時停止" x:16 y:37 width:153 sel:@selector(toggle:)];
- [self button:@"終了" x:173 y:37 width:148 sel:@selector(terminate:)].target=NSApp;
- layer=[self menu:@[@"通常押し",@"長押し",@"二度押し",@"同時押し"] x:342 y:530 w:130 sel:@selector(editLayer:)];
+ [self button:JGText(@"権限設定を開く",@"Permissions") x:16 y:108 width:153 sel:@selector(grant:)];
+ retry=[self button:JGText(@"再検索",@"Rescan") x:173 y:108 width:148 sel:@selector(retryInput:)];
+ pause=[self button:JGText(@"一時停止",@"Pause") x:16 y:37 width:153 sel:@selector(toggle:)];
+ [self button:JGText(@"終了",@"Quit") x:173 y:37 width:148 sel:@selector(terminate:)].target=NSApp;
+ layer=[self menu:@[JGText(@"通常押し",@"Tap"),JGText(@"長押し",@"Hold"),JGText(@"二度押し",@"Double press"),JGText(@"同時押し",@"Chord")] x:342 y:530 w:130 sel:@selector(editLayer:)];
  modifier=[self menu:@[] x:475 y:530 w:126 sel:@selector(editLayer:)];
- defaultsButton=[self button:@"この配置を初期化" x:608 y:530 width:167 sel:@selector(restore:)];
+ defaultsButton=[self button:JGText(@"この配置を初期化",@"Reset layout") x:608 y:530 width:167 sel:@selector(restore:)];
  scopes=[self menu:@[] x:342 y:492 w:210 sel:@selector(scopeChanged:)];
- scopes.toolTip=@"対象アプリに切り替えると、この配置が自動で有効になります";
- [NSWorkspace.sharedWorkspace.notificationCenter addObserver:self selector:@selector(followApp:) name:NSWorkspaceDidActivateApplicationNotification object:nil];
+ scopes.toolTip=JGText(@"対象アプリに切り替えると、この配置が自動で有効になります",@"Switch to the selected app to activate this layout automatically.");
+
  live=[self text:@"" x:557 y:496 w:220 size:11];live.textColor=NSColor.controlAccentColor;
  recordText=[self text:@"" x:346 y:18 w:438 size:11];
+ originalGuide=[[NSView alloc]initWithFrame:NSMakeRect(346,175,425,305)];
+ [win.contentView addSubview:originalGuide];
+ NSArray *guide=@[JGText(@"Joy-Con (R)  の接続",@"Connect Joy-Con (R)"),JGText(@"1    レール側の SYNC をランプが流れるまで長押し",@"1    Hold SYNC on the rail until the lights cycle."),JGText(@"2    Mac の Bluetooth 設定で Joy-Con (R) を接続",@"2    Pair Joy-Con (R) in Bluetooth settings on your Mac."),JGText(@"3    ボタンとスティックを離して中央位置を確認",@"3    Release the stick and all buttons to calibrate."),JGText(@"スティック   移動       A   クリック       ZR   スクロール",@"Stick   Move       A   Click       ZR   Scroll"),JGText(@"入力が届かない場合は JoyKeyMapper などを終了してください。",@"If input fails, quit other mappers such as JoyKeyMapper.")];
+ for(int i=0;i<guide.count;i++){
+    NSTextField *line=[NSTextField labelWithString:guide[i]];
+    line.frame=NSMakeRect(0,269-i*36,422,26);
+    line.font=i==0?[NSFont boldSystemFontOfSize:18]:[NSFont systemFontOfSize:13];
+    [originalGuide addSubview:line];
+ }
+ NSButton *bt=[NSButton buttonWithTitle:JGText(@"Bluetooth 設定を開く",@"Open Bluetooth Settings") target:self action:@selector(openBluetooth:)];
+ bt.frame=NSMakeRect(0,30,200,32);[originalGuide addSubview:bt];
  [self buildRecorder];
+ // Stable preference keys, independent of display language.
  names=@[@"Y",@"X",@"B",@"A",@"SR 右",@"SL 右",@"R",@"ZR",@"−",@"＋",@"R 押込",@"L 押込",@"HOME",@"撮影",@"C",@"予約",@"↓",@"↑",@"→",@"←",@"SR 左",@"SL 左",@"L",@"ZL",@"GR",@"GL"];
- options=@[@"なし",@"左クリック",@"右クリック",@"中央クリック",@"押下中スクロール",@"前のタブ",@"次のタブ",@"戻る  ⌘[",@"進む  ⌘]",@"タブを閉じる",@"新規タブ",@"Return",@"Space",@"Esc",@"↑",@"↓",@"←",@"→",@"Page Up",@"Page Down",@"拡大",@"縮小",@"コピー",@"ペースト",@"取り消す",@"キーを記録…"];
+ displayNames=@[@"Y",@"X",@"B",@"A",JGText(@"SR 右",@"SR (R)"),JGText(@"SL 右",@"SL (R)"),@"R",@"ZR",@"−",@"＋",JGText(@"R押し込み",@"R Stick"),JGText(@"L押し込み",@"L Stick"),@"HOME",JGText(@"キャプチャー",@"Capture"),@"C",JGText(@"予約",@"Reserved"),@"↓",@"↑",@"→",@"←",JGText(@"SR 左",@"SR (L)"),JGText(@"SL 左",@"SL (L)"),@"L",@"ZL",@"GR",@"GL"];
+ options=@[JGText(@"なし",@"None"),JGText(@"左クリック",@"Left click"),JGText(@"右クリック",@"Right click"),JGText(@"中央クリック",@"Middle click"),JGText(@"押下中スクロール",@"Hold to scroll"),JGText(@"前のタブ",@"Previous tab"),JGText(@"次のタブ",@"Next tab"),JGText(@"戻る  ⌘[",@"Back  ⌘["),JGText(@"進む  ⌘]",@"Forward  ⌘]"),JGText(@"タブを閉じる",@"Close tab"),JGText(@"新規タブ",@"New tab"),@"Return",@"Space",@"Esc",@"↑",@"↓",@"←",@"→",@"Page Up",@"Page Down",JGText(@"拡大",@"Zoom in"),JGText(@"縮小",@"Zoom out"),JGText(@"コピー",@"Copy"),JGText(@"ペースト",@"Paste"),JGText(@"取り消す",@"Undo"),JGText(@"キーを記録…",@"Record keys…")];
  for(int i=0;i<26;i++){
-   labels[i]=[self text:names[i] x:0 y:0 w:60 size:12];
+   labels[i]=[self text:displayNames[i] x:0 y:0 w:60 size:11];
+   labels[i].toolTip=JGButtonTitle(i,displayNames[i]);
    rows[i]=[self menu:@[] x:0 y:0 w:150 sel:@selector(assign:)];rows[i].tag=i;
  }
- item=[NSStatusBar.systemStatusBar statusItemWithLength:NSVariableStatusItemLength];
+ if(!item)item=[NSStatusBar.systemStatusBar statusItemWithLength:NSVariableStatusItemLength];
  item.button.title=@"JG";item.button.toolTip=@"JoyGlide";
  NSMenu *menu=[NSMenu new];item.menu=menu;
- [menu addItemWithTitle:@"JoyGlide を開く" action:@selector(show:) keyEquivalent:@""].target=self;
- pauseMenu=[menu addItemWithTitle:@"一時停止" action:@selector(toggle:) keyEquivalent:@""];pauseMenu.target=self;
- [menu addItemWithTitle:@"再接続" action:@selector(retryInput:) keyEquivalent:@""].target=self;
- [menu addItemWithTitle:@"Web 設定を開く" action:@selector(website:) keyEquivalent:@""].target=self;
+ [menu addItemWithTitle:JGText(@"JoyGlide を開く",@"Open JoyGlide") action:@selector(show:) keyEquivalent:@""].target=self;
+ pauseMenu=[menu addItemWithTitle:JGText(@"一時停止",@"Pause") action:@selector(toggle:) keyEquivalent:@""];pauseMenu.target=self;
+ [menu addItemWithTitle:JGText(@"再接続",@"Reconnect") action:@selector(retryInput:) keyEquivalent:@""].target=self;
+ [menu addItemWithTitle:JGText(@"Web 設定を開く",@"Open Web Settings") action:@selector(website:) keyEquivalent:@""].target=self;
  [menu addItem:NSMenuItem.separatorItem];
- [menu addItemWithTitle:@"JoyGlide を終了" action:@selector(terminate:) keyEquivalent:@"q"].target=NSApp;
+ [menu addItemWithTitle:JGText(@"JoyGlide を終了",@"Quit JoyGlide") action:@selector(terminate:) keyEquivalent:@"q"].target=NSApp;
  NSMenu *bar=[NSMenu new];[bar addItemWithTitle:@"" action:NULL keyEquivalent:@""].submenu=[menu copy];
- NSMenu *windows=[[NSMenu alloc] initWithTitle:@"ウインドウ"];
+ NSMenu *windows=[[NSMenu alloc] initWithTitle:JGText(@"ウインドウ",@"Window")];
  [bar addItemWithTitle:@"" action:NULL keyEquivalent:@""].submenu=windows;
- [windows addItemWithTitle:@"閉じる" action:@selector(performClose:) keyEquivalent:@"w"];
- [windows addItemWithTitle:@"しまう" action:@selector(performMiniaturize:) keyEquivalent:@"m"];
+ [windows addItemWithTitle:JGText(@"閉じる",@"Close") action:@selector(performClose:) keyEquivalent:@"w"];
+ [windows addItemWithTitle:JGText(@"しまう",@"Minimize") action:@selector(performMiniaturize:) keyEquivalent:@"m"];
  NSApp.mainMenu=bar;
- [self button:@"Web 設定を開く" x:16 y:75 width:153 sel:@selector(website:)];
- [self button:@"コピーを取込" x:173 y:75 width:148 sel:@selector(importWeb:)];
- [self choose:nil];[self startWeb];[self show:nil];
- [NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskKeyDown|NSEventMaskFlagsChanged handler:^NSEvent*(NSEvent *e){return [self capture:e];}];
- NSTimer *timer=[NSTimer timerWithTimeInterval:1./60 target:self selector:@selector(tick:) userInfo:nil repeats:YES];
- [NSRunLoop.mainRunLoop addTimer:timer forMode:NSRunLoopCommonModes];
+ [self button:JGText(@"Web 設定を開く",@"Open Web Settings") x:16 y:75 width:153 sel:@selector(website:)];
+ [self button:JGText(@"コピーを取込",@"Import clipboard") x:173 y:75 width:148 sel:@selector(importWeb:)];
 }
 -(void)direct{
  JGAxis axes[2]={0};uint32_t keys=0;BOOL ok=YES;
@@ -276,8 +324,8 @@ static void sendOutput(Output o,BOOL click){
       if(mode==4&&!pad&&GCController.controllers.count==1){GCController *only=GCController.controllers.firstObject;if([only.vendorName localizedCaseInsensitiveContainsString:@"Nintendo"])pad=only;}
    }
    ok=pad.extendedGamepad!=nil;
-   device.stringValue=ok?(pad.vendorName?:@"接続済み"):@"システム設定 → Bluetooth で接続";
-   detail.stringValue=mode==6?@"A＝右  B＝下  X＝上  Y＝左（物理位置）":ok?@"ボタン名と実際の入力を確認してください":@"ほかのゲームパッドは取り外してください";
+   device.stringValue=ok?(pad.vendorName?:JGText(@"接続済み",@"Connected")):JGText(@"システム設定 → Bluetooth で接続",@"Pair in System Settings → Bluetooth");
+   detail.stringValue=mode==6?JGText(@"A＝右  B＝下  X＝上  Y＝左（物理位置）",@"A right  B bottom  X top  Y left (physical positions)"):ok?JGText(@"ボタン名と実際の入力を確認してください",@"Check button names against actual input"):JGText(@"ほかのゲームパッドは取り外してください",@"Disconnect other gamepads");
    if(ok)keys=readPro(pad.extendedGamepad,axes);
    if(ok){
       NSDictionary<NSString*,GCControllerButtonInput*> *buttons=pad.physicalInputProfile.buttons;
@@ -288,11 +336,13 @@ static void sendOutput(Output o,BOOL click){
    for(int i=0;i<2;i++){
       JGLink *l=links[i];if(!l)continue;
       if(l.started&&t-(l.last?:l.started)>(l.last?3:12))
-        [l fail:[@"時間切れ · " stringByAppendingString:(l.last?@"入力停止":l.status)]];
+        [l fail:[JGText(@"時間切れ · ",@"Timeout · ") stringByAppendingString:(l.last?JGText(@"入力停止",@"Input stopped"):l.status)]];
       BOOL fresh=l.last&&t-l.last<.2&&l.packets>=6;
       NSTextField *line=(mode==2&&i)?detail:device;
-      line.stringValue=[NSString stringWithFormat:@"%@   %@",mode==3?@"Pro":(i?@"右":@"左"),fresh?@"接続済み":(l.last?@"受信確認中":l.status)];
+      line.stringValue=[NSString stringWithFormat:@"%@   %@",mode==3?@"Pro":(i?JGText(@"右",@"Right"):JGText(@"左",@"Left")),fresh?JGText(@"接続済み",@"Connected"):(l.last?JGText(@"受信確認中",@"Checking input"):l.localizedStatus)];
       if(!fresh){ok=NO;continue;}
+      NSString *level=l.batteryText;
+      if(level.length)line.stringValue=[line.stringValue stringByAppendingFormat:JGText(@"   電池 %@",@"   Battery %@"),level];
       JGFrame f=l.frame;
       if(mode==3||!i)axes[0]=(JGAxis){f.lx,f.ly};
       if(mode==3||i)axes[1]=(JGAxis){f.x,f.y};
@@ -303,7 +353,7 @@ static void sendOutput(Output o,BOOL click){
         if(role[i]==JG_DISABLED){axes[i]=(JGAxis){0};continue;}
         if(!ready){
            if(fabs(axes[i].x-2048)>450||fabs(axes[i].y-2048)>450){
-             hint.stringValue=@"スティックを中央に戻してください";return;
+             hint.stringValue=JGText(@"スティックを中央に戻してください",@"Center the stick");return;
            }
            center[i]=axes[i];
         }
@@ -317,22 +367,22 @@ static void sendOutput(Output o,BOOL click){
    for(int i=0;i<26;i++){
       BOOL on=keys&(1u<<i)?YES:NO;
       labels[i].textColor=on?NSColor.controlAccentColor:NSColor.labelColor;
-      if(on)[pressed addObject:names[i]];
+      if(on)[pressed addObject:displayNames[i]];
    }
-   live.stringValue=!ok?@"接続待ち":(keys?[@"入力    " stringByAppendingString:[pressed componentsJoinedByString:@"  +  "]]:[NSString stringWithFormat:@"L   %+.2f   %+.2f           R   %+.2f   %+.2f",axes[0].x,axes[0].y,axes[1].x,axes[1].y]);
+   live.stringValue=!ok?JGText(@"接続待ち",@"Waiting for connection"):(keys?[JGText(@"入力    ",@"Input    ") stringByAppendingString:[pressed componentsJoinedByString:@"  +  "]]:[NSString stringWithFormat:@"L   %+.2f   %+.2f           R   %+.2f   %+.2f",axes[0].x,axes[0].y,axes[1].x,axes[1].y]);
  }
- if(!ok||[pause.title isEqual:@"再開"]||recording>=0){
-    [self disarm];hint.stringValue=!ok?(mode==2?@"左右それぞれの SYNC を長押し":@"接続待ち"):@"出力を一時停止中";return;
+ if(!ok||[pause.title isEqual:JGText(@"再開",@"Resume")]||recording>=0){
+    [self disarm];hint.stringValue=!ok?(mode==2?JGText(@"左右それぞれの SYNC を長押し",@"Hold SYNC on both controllers"):JGText(@"接続待ち",@"Waiting for connection")):JGText(@"出力を一時停止中",@"Output paused");return;
  }
  if(!ready){
     if(keys||hypot(axes[0].x,axes[0].y)>.25||hypot(axes[1].x,axes[1].y)>.25){
-       hint.stringValue=@"ボタンとスティックを離してください";return;
+       hint.stringValue=JGText(@"ボタンとスティックを離してください",@"Release all buttons and sticks");return;
     }
     ready=YES;
  }
  BOOL shift=scrollHeld(keys,mapping);
- hint.stringValue=shift?@"押下中   /   縦スクロール":@"操作可能   /   ボタン設定は右側から変更";
- if(!trusted)hint.stringValue=@"入力確認中   /   操作には権限が必要です";
+ hint.stringValue=shift?JGText(@"押下中   /   縦スクロール",@"Scrolling vertically"):JGText(@"操作可能   /   ボタン設定は右側から変更",@"Ready   /   Edit buttons on the right");
+ if(!trusted)hint.stringValue=JGText(@"入力確認中   /   操作には権限が必要です",@"Testing input   /   Permission required for output");
  NSString *title=shift?@"JG ↕":@"JG";if(![item.button.title isEqual:title])item.button.title=title;
  uint32_t was=previous;previous=keys;if(!trusted){[self disarm];return;}
  Output o=combine(states,axes,role,shift,speed.doubleValue,wheel.doubleValue);
@@ -352,66 +402,19 @@ static void sendOutput(Output o,BOOL click){
  if([stepAction isKindOfClass:NSArray.class])performJG(JG_CUSTOM,stepAction);
  else if(stepAction)performJG([stepAction intValue],nil);
  if(playback.steps){
-    hint.stringValue=[NSString stringWithFormat:@"マクロ再生中  %lu / %lu",(unsigned long)playback.index,(unsigned long)playback.steps.count];
+    hint.stringValue=[NSString stringWithFormat:JGText(@"マクロ再生中  %lu / %lu",@"Playing macro  %lu / %lu"),(unsigned long)playback.index,(unsigned long)playback.steps.count];
  }
 }
 -(void)tick:(NSTimer*)timer{
  if(reviewing)return;
  if(ticks++%30==0){
  trusted=AXIsProcessTrusted();
- access.stringValue=trusted?@"アクセシビリティ許可済み":@"操作にはアクセシビリティ許可が必要";
+ access.stringValue=trusted?JGText(@"アクセシビリティ許可済み",@"Accessibility granted"):JGText(@"操作にはアクセシビリティ許可が必要",@"Accessibility permission required");
  }
  webOnline=NO;webKeys=0;if(mode!=5){[self direct];return;}
- NSArray<GCController*> *list=GCController.controllers;
- if(!pad||![list containsObject:pad]){
-    pad=nil;
-    for(GCController *c in list)if([c.vendorName localizedCaseInsensitiveContainsString:@"Joy-Con"]&&![c.vendorName containsString:@"(L)"]){pad=c;break;}
-    if(!pad&&list.count==1)pad=list.firstObject;
-    [self reset:nil];item.button.title=@"JG";
-    if(!pad){device.stringValue=@"Bluetooth で右 Joy-Con だけを接続してください";hint.stringValue=@"接続待ち";return;}
-    device.stringValue=pad.vendorName?:@"コントローラー";
-    NSArray *a=[prefs arrayForKey:@"mapping"];
-    if(a.count==6&&[a[0] isEqual:device.stringValue]){
-       stick=a[1];trigger=a[2];action=a[3];ux=[a[4] intValue];uy=[a[5] intValue];stage=3;
-    }
- }
- if([pause.title isEqual:@"再開"]){hint.stringValue=@"一時停止中";item.button.title=@"JG Ⅱ";return;}
- GCPhysicalInputProfile *legacyProfile=pad.physicalInputProfile;
- NSDictionary<NSString*,GCControllerDirectionPad*> *d=legacyProfile.dpads;
- NSDictionary<NSString*,GCControllerButtonInput*> *b=legacyProfile.buttons;
- if(stage==0){
-   hint.stringValue=@"1 / 3    縦持ちでスティックを真上に倒す";
-   for(NSString *k in d){
-      double x=d[k].xAxis.value,y=d[k].yAxis.value;
-      if(fmax(fabs(x),fabs(y))>.72){
-        stick=k;ux=fabs(x)>fabs(y)?(x>0?1:-1):0;uy=ux?0:(y>0?1:-1);stage=1;break;
-      }
-   }return;
- }
- double x=d[stick].xAxis.value,y=d[stick].yAxis.value;
- if(stage<3){
-    hint.stringValue=stage==1?@"2 / 3    スティックを戻して ZR を押す":@"3 / 3    ZR を離して A を押す";
-    if(hypot(x,y)>.3)return;
-    NSString *key=nil;for(NSString *k in b)if(b[k].isPressed){key=k;break;}
-    if(!ready){ready=!key;return;}
-    if(!key)return;
-    if(stage==1){trigger=key;stage=2;ready=NO;return;}
-    if([key isEqual:trigger])return;
-    action=key;stage=3;ready=NO;
-    [prefs setObject:@[device.stringValue,stick,trigger,action,@(ux),@(uy)] forKey:@"mapping"];return;
- }
- if(!d[stick]||!b[trigger]||!b[action]){hint.stringValue=@"入力を再登録してください";return;}
- BOOL zr=b[trigger].isPressed,a=b[action].isPressed;
- if(!ready){ready=!zr&&!a&&hypot(x,y)<.25;hint.stringValue=@"ボタンとスティックを離してください";return;}
- BOOL click=a&&!held;held=a;
- hint.stringValue=zr?@"ZR   •   縦スクロール":@"カーソル移動    /    ZR でスクロール    /    A でクリック";
- NSString *title=zr?@"JG ↕":@"JG";
- if(![item.button.title isEqual:title])item.button.title=title;
- if(!trusted)return;
- Output o=step(&motion,x,y,ux,uy,zr,speed.doubleValue,wheel.doubleValue);
- if(reverse.state==NSControlStateValueOn)o.scroll=-o.scroll;
- sendOutput(o,click);
+ [self tickOriginal];
 }
+#include "OriginalRight.inc"
 @end
 int main(void){@autoreleasepool{
  NSApplication *app=NSApplication.sharedApplication;

@@ -9,6 +9,9 @@ The original JoyGlide notes identify two sources for Bluetooth device identifica
 - [JoeGeC / joycon2android — protocol notes](https://github.com/JoeGeC/joycon2android/blob/main/docs/protocol.md) · repository marked GPL-3.0
 - [Nadeflore / switch2-controllers — controller.py](https://github.com/Nadeflore/switch2-controllers/blob/main/controller.py) · no repository license identified during review
 - [seitanmen / Joycon2forMac — BLE receiver](https://github.com/seitanmen/Joycon2forMac/blob/main/src/Joycon2BLEReceiver.mm) · MIT
+- [dekuNukem / Nintendo Switch Reverse Engineering — standard input report](https://github.com/dekuNukem/Nintendo_Switch_Reverse_Engineering/blob/master/bluetooth_hid_notes.md) · original Joy-Con Bluetooth field layout
+
+Joy-Con 2 power estimates use voltage observations from the [battery measurements](https://github.com/JoeGeC/joycon2android/blob/main/docs/protocol.md#battery) and the [common BLE report layout](https://github.com/novakpetya/linux-switch2/blob/main/PROTOCOL.md). Charge detection is experimental.
 
 The MIT license in this repository covers JoyGlide's original work. It does not grant rights to third-party trademarks, external projects or platform software. Consult the respective owners before reusing external material.
 
