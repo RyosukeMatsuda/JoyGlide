@@ -55,6 +55,7 @@ static void sendOutput(Output o,BOOL click){
  NSMutableDictionary *profile;
  NSString *scope; NSPopUpButton *scopes;
  NSPopUpButton *layer,*modifier;
+ JGScrollLock scrollLock;
  JGPress presses[26];
  int extra[4][26]; id shortcuts[4][26]; JGPlayback *playback;
  NSMenuItem *pauseMenu;
@@ -100,6 +101,7 @@ static void sendOutput(Output o,BOOL click){
 #include "Profiles.inc"
 -(void)persist{[prefs setObject:profile forKey:[self storage]];}
 -(void)disarm{
+ scrollLock=(JGScrollLock){0};
  [focusCycle cancel];
  [voiceToggle cancel];
  playback.steps=nil;
@@ -166,7 +168,7 @@ static void sendOutput(Output o,BOOL click){
       continue;
    }
    p.toolTip=nil;
-   p.autoenablesItems=NO;[p itemAtIndex:JG_SHIFT_SCROLL].enabled=!l;
+   p.autoenablesItems=NO;[p itemAtIndex:JG_SHIFT_SCROLL].enabled=!l;[p itemAtIndex:JG_SCROLL_LOCK-JG_VOLUME_UP+26].enabled=!l;
    if([value isKindOfClass:NSDictionary.class]){
      [p addItemWithTitle:[NSString stringWithFormat:JGText(@"マクロ · %lu 操作",@"Macro · %lu steps"),(unsigned long)[value[@"macro"] count]]];
      [p selectItemAtIndex:options.count];
@@ -206,8 +208,8 @@ static void sendOutput(Output o,BOOL click){
     [win beginSheet:recorder completionHandler:nil];return;
  }
  recording=-1;
- if(op>=26&&op<=28)op+=JG_VOLUME_UP-26;
- if(op<JG_CUSTOM||op==JG_VOLUME_UP||op==JG_VOLUME_DOWN||op==JG_FOCUS_NEXT)profile[[self binding:i layer:layer.indexOfSelectedItem]]=@(op);
+ if(op>=26&&op<options.count)op+=JG_VOLUME_UP-26;
+ if(op<JG_CUSTOM||op==JG_VOLUME_UP||op==JG_VOLUME_DOWN||op==JG_FOCUS_NEXT||op==JG_SCROLL_LOCK)profile[[self binding:i layer:layer.indexOfSelectedItem]]=@(op);
  [self persist];[self render];
 }
 #include "Recorder.inc"
@@ -333,7 +335,7 @@ static void sendOutput(Output o,BOOL click){
  // Stable preference keys, independent of display language.
  names=@[@"Y",@"X",@"B",@"A",@"SR 右",@"SL 右",@"R",@"ZR",@"−",@"＋",@"R 押込",@"L 押込",@"HOME",@"撮影",@"C",@"予約",@"↓",@"↑",@"→",@"←",@"SR 左",@"SL 左",@"L",@"ZL",@"GR",@"GL"];
  displayNames=@[@"Y",@"X",@"B",@"A",JGText(@"SR 右",@"SR (R)"),JGText(@"SL 右",@"SL (R)"),@"R",@"ZR",@"−",@"＋",JGText(@"R押し込み",@"R Stick"),JGText(@"L押し込み",@"L Stick"),@"HOME",JGText(@"キャプチャー",@"Capture"),@"C",JGText(@"予約",@"Reserved"),@"↓",@"↑",@"→",@"←",JGText(@"SR 左",@"SR (L)"),JGText(@"SL 左",@"SL (L)"),@"L",@"ZL",@"GR",@"GL"];
- options=@[JGText(@"なし",@"None"),JGText(@"左クリック",@"Left click"),JGText(@"右クリック",@"Right click"),JGText(@"中央クリック",@"Middle click"),JGText(@"押下中スクロール",@"Hold to scroll"),JGText(@"前のタブ",@"Previous tab"),JGText(@"次のタブ",@"Next tab"),JGText(@"戻る  ⌘[",@"Back  ⌘["),JGText(@"進む  ⌘]",@"Forward  ⌘]"),JGText(@"タブを閉じる",@"Close tab"),JGText(@"新規タブ",@"New tab"),@"Return",@"Space",@"Esc",@"↑",@"↓",@"←",@"→",@"Page Up",@"Page Down",JGText(@"拡大",@"Zoom in"),JGText(@"縮小",@"Zoom out"),JGText(@"コピー",@"Copy"),JGText(@"ペースト",@"Paste"),JGText(@"取り消す",@"Undo"),JGText(@"キーを記録…",@"Record keys…"),JGText(@"音量を上げる",@"Volume up"),JGText(@"音量を下げる",@"Volume down"),JGText(@"次のアプリへ",@"Next app")];
+ options=@[JGText(@"なし",@"None"),JGText(@"左クリック",@"Left click"),JGText(@"右クリック",@"Right click"),JGText(@"中央クリック",@"Middle click"),JGText(@"押下中スクロール",@"Hold to scroll"),JGText(@"前のタブ",@"Previous tab"),JGText(@"次のタブ",@"Next tab"),JGText(@"戻る  ⌘[",@"Back  ⌘["),JGText(@"進む  ⌘]",@"Forward  ⌘]"),JGText(@"タブを閉じる",@"Close tab"),JGText(@"新規タブ",@"New tab"),@"Return",@"Space",@"Esc",@"↑",@"↓",@"←",@"→",@"Page Up",@"Page Down",JGText(@"拡大",@"Zoom in"),JGText(@"縮小",@"Zoom out"),JGText(@"コピー",@"Copy"),JGText(@"ペースト",@"Paste"),JGText(@"取り消す",@"Undo"),JGText(@"キーを記録…",@"Record keys…"),JGText(@"音量を上げる",@"Volume up"),JGText(@"音量を下げる",@"Volume down"),JGText(@"次のアプリへ",@"Next app"),JGText(@"スクロール切替",@"Toggle scroll")];
  for(int i=0;i<26;i++){
    labels[i]=[self text:displayNames[i] x:0 y:0 w:60 size:11];
    labels[i].toolTip=JGButtonTitle(i,displayNames[i]);
@@ -436,15 +438,16 @@ static void sendOutput(Output o,BOOL click){
     }
     ready=YES;
  }
- BOOL shift=scrollHeld(keys,mapping);
- hint.stringValue=shift?JGText(@"押下中   /   縦スクロール",@"Scrolling vertically"):JGText(@"操作可能   /   ボタン設定は右側から変更",@"Ready   /   Edit buttons on the right");
+ double t=nowJG();
+ BOOL shift=scrollLockStep(&scrollLock,t,keys,mapping)||scrollHeld(keys,mapping);
+ hint.stringValue=scrollLock.locked?JGText(@"スクロール固定中  /  短押しで解除",@"Scroll locked  /  Tap to unlock"):shift?JGText(@"押下中   /   縦スクロール",@"Scrolling vertically"):JGText(@"操作可能   /   ボタン設定は右側から変更",@"Ready   /   Edit buttons on the right");
  if(!trusted)hint.stringValue=JGText(@"入力確認中   /   操作には権限が必要です",@"Testing input   /   Permission required for output");
- NSString *title=shift?@"JG ↕":@"JG";if(![item.button.title isEqual:title])item.button.title=title;
+ NSString *title=scrollLock.locked?@"JG ↕ ●":shift?@"JG ↕":@"JG";if(![item.button.title isEqual:title])item.button.title=title;
  uint32_t was=previous;previous=keys;if(!trusted){[self disarm];return;}
  Output o=combine(states,axes,role,shift,speed.doubleValue,wheel.doubleValue);
  if(reverse.state==NSControlStateValueOn)o.scroll=-o.scroll;
  sendOutput(o,NO);
- double t=nowJG();int mod=(int)modifier.selectedTag;
+ int mod=(int)modifier.selectedTag;
  PageTarget destination=localPageTarget(keys,was,localPageEnabled,alternatePage!=nil);
  if(destination!=PageNone){
     playback.steps=nil;
@@ -457,7 +460,7 @@ static void sendOutput(Output o,BOOL click){
     if(localPageButton(i,0,localPageEnabled))continue;
     int chord=mod>=0&&mod!=i&&(keys&(1u<<mod))&&extra[JG_CHORD][i];
     int l=gestureJG(&presses[i],t,keys&bit,was&bit,extra[JG_HOLD][i],extra[JG_DOUBLE][i],chord);
-    if(l<0)continue;
+    if(l<0||extra[l][i]==JG_SCROLL_LOCK)continue;
     if(voiceEnabled&&i==0&&l==JG_TAP){
        playback.steps=nil;
        [voiceToggle toggle:[JGVoiceSession new]];

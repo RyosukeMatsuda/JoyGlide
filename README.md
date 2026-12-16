@@ -29,7 +29,7 @@
 
 ## Choose your controls
 
-The ZIP above is v0.4.5. For the current Studio defaults, [build v0.4.10 from source](guides/DEVELOPMENT.md). Tap + or − to cycle through open windows. Hold R and tap + for the next tab, or use L and − in single-left mode. [Control guide](guides/Controls.md)
+The ZIP above is v0.4.5. For the current Studio defaults, [build v0.4.12 from source](guides/DEVELOPMENT.md). Press either stick to send Tab and accept a suggestion in apps that support it. Tap ZR (ZL on a single left controller) to lock or unlock scrolling. Hold for 0.45 seconds or longer to scroll temporarily. Tap + or − to cycle through open windows. Hold R and tap + for the next tab, or use L and − in single-left mode. [Control guide](guides/Controls.md)
 
 | Controller | Connection and defaults |
 | --- | --- |

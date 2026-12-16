@@ -20,7 +20,16 @@ const { pathToFileURL } = require('node:url');
       assert.equal(await value(a),'1');
       for(const i of [8,9])if(await page.locator('#r'+i).count())assert.equal(await value(i),'31');
       for(const i of [12,13])if(await page.locator('#r'+i).count())assert.equal(await value(i),'0');
-      assert.equal(await value(left?23:7),'4');
+      const trigger=left?23:7;
+      assert.equal(await value(trigger),'32');
+      for(const stick of [10,11])if(await page.locator('#r'+stick).count()){
+        assert.equal(await value(stick),'26');
+        assert.equal(await page.innerText('#r'+stick+' option:checked'),'⌨ Tab');
+        assert.deepEqual(await page.evaluate(i=>JSON.parse(localStorage.getItem('jg4.draft')).buttons[i],stick),[48,0,'Tab']);
+      }
+      await page.selectOption('#r'+trigger+' select','4');
+      assert.equal(await value(trigger),'4');
+      await page.selectOption('#r'+trigger+' select','32');
       await page.click('#layers button:nth-child(4)');
       assert.equal(await page.inputValue('#modifier'),left?'22':'6');
       for(const i of [8,9])if(await page.locator('#r'+i).count())assert.equal(await value(i),'6');

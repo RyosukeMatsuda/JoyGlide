@@ -38,8 +38,8 @@
    for(int i=0;i<26;i++){
     if(!(activeMask(m)&(1u<<i)))continue;
     id val=row[i];
-    if(j&&[val isEqual:@(JG_SHIFT_SCROLL)])return NO;
-    if(!validNum(val,JG_FOCUS_NEXT,JG_FOCUS_NEXT)&&!validAction(val)&&!validMacro(val))return NO;
+    if(j&&([val isEqual:@(JG_SHIFT_SCROLL)]||[val isEqual:@(JG_SCROLL_LOCK)]))return NO;
+    if(!validNum(val,JG_FOCUS_NEXT,JG_SCROLL_LOCK)&&!validAction(val)&&!validMacro(val))return NO;
     dict[[self binding:i layer:j]]=val;
    }
  }

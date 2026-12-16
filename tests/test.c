@@ -69,6 +69,22 @@ static void verifyControls(void){
     assert(o.dx==0&&o.dy==0&&o.scroll==12);
     map[i]=JG_CLICK;assert(!scrollHeld(f.keys,map));
  }
+ for(int i=7;i<=23;i+=16){
+    JGScrollLock lock={0};
+    uint32_t trigger=1u<<i;
+    map[i]=JG_SCROLL_LOCK;
+    assert(scrollLockStep(&lock,0,trigger,map));
+    assert(scrollLockStep(&lock,.12,0,map)&&lock.locked);
+    assert(scrollLockStep(&lock,1,trigger,map));
+    assert(scrollLockStep(&lock,2,0,map)&&lock.locked);
+    assert(scrollLockStep(&lock,3,trigger,map));
+    assert(!scrollLockStep(&lock,3.1,0,map));
+    assert(scrollLockStep(&lock,4,trigger,map));
+    assert(scrollLockStep(&lock,5,trigger,map));
+    assert(!scrollLockStep(&lock,5.1,0,map));
+    assert(!scrollLockStep(&lock,6,1u<<6,map));
+    map[i]=JG_OFF;
+ }
  roles[0]=JG_CURSOR;roles[1]=JG_DISABLED;
  o=combine(s,axes,roles,0,20,12);assert(!o.dx&&o.dy==-20&&!o.scroll);
  o=combine(s,axes,roles,1,20,12);assert(!o.dx&&!o.dy&&o.scroll==12);

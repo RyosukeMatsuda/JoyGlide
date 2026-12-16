@@ -1,6 +1,7 @@
 'use strict';
 const english = {
-  "初代Joy-Conの割り当て・画面切り替え・音量操作にはMac版 v0.4.10 以降が必要です。": "Original Joy-Con mapping, window switching and volume controls require JoyGlide for Mac v0.4.10 or later.",
+  "スクロール切替": "Toggle scroll",
+  "スティック押し込みでTab。ZR（左単体はZL）は短押しでスクロール切替、長押しで一時スクロール。新しい初期配置の適用にはMac版 v0.4.11 以降が必要です。": "Press a stick for Tab. Tap ZR (ZL on a single left controller) to toggle scrolling, or hold to scroll temporarily. Applying these defaults requires JoyGlide for Mac v0.4.11 or later.",
   "次のアプリへ": "Next app",
   "音量を上げる": "Volume up",
   "音量を下げる": "Volume down",

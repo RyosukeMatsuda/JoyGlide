@@ -15,7 +15,14 @@ int main(void){@autoreleasepool{
    assert(defaultModifier(m)==(left?22:6));
    assert([defaultAction(m,JG_CHORD,left?17:1) intValue]==JG_VOLUME_UP);
    assert([defaultAction(m,JG_CHORD,left?16:2) intValue]==JG_VOLUME_DOWN);
-   assert([defaultAction(m,JG_TAP,left?23:7) intValue]==JG_SHIFT_SCROLL);
+   assert([defaultAction(m,JG_TAP,left?23:7) intValue]==JG_SCROLL_LOCK);
+   for(int stick=10;stick<=11;stick++){
+      id tap=defaultAction(m,JG_TAP,stick);
+      if(activeMask(m)&(1u<<stick)){
+         assert([tap isEqual:(@[@48,@0,@"Tab"])]&&validAction(tap));
+      }else assert([tap isEqual:@0]);
+      assert([defaultAction(m,JG_CHORD,stick) isEqual:@0]);
+   }
    assert([defaultAction(m,JG_TAP,left?18:3) intValue]==JG_CLICK);
  }
  assert(validAction(@29)&&validAction(@30)&&!validAction(@28)&&!validAction(@31));

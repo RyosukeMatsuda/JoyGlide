@@ -19,7 +19,8 @@ static id defaultAction(int mode,int layer,int button){
  if(layer!=JG_TAP)return @0;
  switch(button){
     case 3:return @(JG_CLICK);
-    case 7:return @(JG_SHIFT_SCROLL);
+    case 7:return @(JG_SCROLL_LOCK);
+    case 10:case 11:return @[@48,@0,@"Tab"];
     case 8:case 9:return @(JG_FOCUS_NEXT);
     default:return @0;
  }

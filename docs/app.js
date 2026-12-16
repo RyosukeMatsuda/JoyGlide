@@ -8,7 +8,7 @@ function localizeChoices(){
  keys=['Y','X','B','A',tr('SR 右'),tr('SL 右'),'R','ZR','−','＋',tr('R押し込み'),tr('L押し込み'),'HOME',tr('キャプチャー'),'C','','↓','↑','→','←',tr('SR 左'),tr('SL 左'),'L','ZL','GR','GL'];
  actions=[tr('なし'),tr('左クリック'),tr('右クリック'),tr('中央クリック'),tr('押している間スクロール'),tr('前のタブ'),tr('次のタブ'),tr('戻る'),tr('進む'),tr('タブを閉じる'),tr('新しいタブ'),'Return','Space','Esc','↑','↓','←','→','Page Up','Page Down',tr('拡大'),tr('縮小'),tr('コピー'),tr('ペースト'),tr('取り消す'),tr('キーを記録…')];
  stickNames=[tr('カーソル移動'),tr('縦スクロール'),tr('無効')];
- actions[29]=tr('音量を上げる');actions[30]=tr('音量を下げる');actions[31]=tr('次のアプリへ');
+ actions[29]=tr('音量を上げる');actions[30]=tr('音量を下げる');actions[31]=tr('次のアプリへ');actions[32]=tr('スクロール切替');
  $('model').replaceChildren();options($('model'),models);
  $('stepType').replaceChildren();
  actions.forEach((name,i)=>{if(i>0&&i!==4&&i<25)$('stepType').add(new Option(name,i))});
@@ -25,7 +25,8 @@ function defaults(m){
  const buttons=Array(26).fill(0),gestures=Array.from({length:3},()=>Array(26).fill(0));
  const side=layout(m),left=side===1;
  const [,x,b,a]=left?[19,17,16,18]:[0,1,2,3];
- buttons[a]=1;buttons[left?23:7]=4;
+ buttons[a]=1;buttons[left?23:7]=32;
+ for(const i of [10,11])if(masks[m]&(1<<i))buttons[i]=[48,0,'Tab'];
  for(const i of [8,9])if(masks[m]&(1<<i)){buttons[i]=31;gestures[2][i]=6;}
  gestures[2][x]=29;gestures[2][b]=30;
  return {mode:m,buttons,gestures,modifier:left?22:6,includeGestures:true,
@@ -189,7 +190,7 @@ function render(){
  ordered.filter(active).forEach(i=>{
  let r=document.createElement('div'),b=document.createElement('b'),s=document.createElement('select');
  r.dataset.k=i;r.id='r'+i;r.className='row';r.onclick=e=>{if(e.target===s)select(i);else pickButton(i)};s.onfocus=()=>select(i);b.textContent=keys[i];b.title=buttonName(i);s.setAttribute('aria-label',keys[i]+tr(' の操作'));options(s,actions);
- s.options[4].disabled=layer!==0;s.disabled=layer===3&&i===c.modifier;
+ s.options[4].disabled=layer!==0;s.querySelector('option[value="32"]').disabled=layer!==0;s.disabled=layer===3&&i===c.modifier;
  const a=bindings()[i];
  s.add(new Option(a?.macro?tr('マクロを編集…'):tr('マクロを作成…'),27));
  if(a?.macro)s.add(new Option(tr('マクロ ・ ')+a.macro.length+tr(' 操作'),28));
@@ -200,7 +201,7 @@ function render(){
    const op=+s.value;s.value=previous;
    if(op===27)openMacro(i);
    else if(op===25){recording=i;openRecorder()}
-   else if(op<25||op===29||op===30||op===31){if(layer)c.includeGestures=true;bindings()[i]=op;draft();render();select(i)}
+   else if(op<25||op===29||op===30||op===31||op===32){if(layer)c.includeGestures=true;bindings()[i]=op;draft();render();select(i)}
  };
  if(s.disabled){s.add(new Option(tr('先に押す'),-1));s.value=-1}
  r.classList.toggle('assigned',!!a);

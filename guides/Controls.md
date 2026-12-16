@@ -1,4 +1,4 @@
-# JoyGlide v0.4.10 ・ Appleシリコン向け実験版
+# JoyGlide v0.4.12 ・ Appleシリコン向け実験版
 macOS 13以降。Joy-Con 2 は縦持ち。右単体での移動とZRの機能は前版を継承します。機種ごとの実機検証は進行中です。
 
 ## ソースからの更新（配布ZIPは[日本語ガイド](../README.ja.md)を参照）
@@ -63,3 +63,9 @@ MacのJGメニューで「YでSkydive音声を切り替え」を有効にする�
 In the Mac app’s JG menu, enable **Toggle Skydive voice with Y** to override a single Y tap on this Mac. Disable it to restore your saved action. Keep Skydive running and grant JoyGlide Accessibility access.
 
 Each tap checks the Session menu for an enabled Start Voice or Stop Voice command. After confirming that voice has stopped, JoyGlide hides the composer. If no separate hide command exists, JoyGlide hides Skydive only when no normal windows are open. An unknown state sends no command. Versions with different menu labels may not support this feature.
+
+## スクロール切替 / Toggle scroll
+
+v0.4.12の初期配置ではZR（左単体はZL）にスクロール切替、左右のスティック押し込みにTabを割り当てています。スティックを傾けたときの役割は変わりません。v0.4.11から「通常押し」で「スクロール切替」を選べます。短押しでスクロールを固定し、もう一度短押しすると解除します。0.45秒以上押すと、離したときに元の状態へ戻ります。固定中の表示は「JG ↕ ●」です。一時停止や切断で固定は解除されます。固定を使わない場合は「押下中スクロール」を選びます。
+
+In v0.4.12, ZR (ZL on a single left controller) defaults to Toggle scroll. Clicking either stick sends Tab without changing its tilt action. From v0.4.11, select **Toggle scroll** under **Tap**. Tap once to lock scrolling and again to unlock. Hold for at least 0.45 seconds to scroll temporarily and restore the previous mode on release. **JG ↕ ●** indicates a lock. Pausing or disconnecting clears it. Choose **Hold to scroll** for momentary scrolling only.
